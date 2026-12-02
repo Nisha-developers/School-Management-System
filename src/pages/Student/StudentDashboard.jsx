@@ -46,6 +46,12 @@ export default function StudentDashboard() {
         <button onClick={handleLogout} className="text-sm text-gray-500 hover:text-red-600">Log out</button>
       </div>
       <div className="grid grid-cols-1 gap-4 max-w-md">
+              {user?.status === 'graduated' && (
+        <div className="bg-purple-50 border border-purple-200 text-purple-800 text-sm rounded-lg p-4 max-w-md mb-4">
+          Congratulations, you have graduated. You can still view your results below until the school removes your record,
+          so please save or print them now.
+        </div>
+      )}
         {/* <Link to="/student/exams" className="bg-white p-5 rounded-lg shadow hover:shadow-md text-center">
           Available Exams
         </Link> */}

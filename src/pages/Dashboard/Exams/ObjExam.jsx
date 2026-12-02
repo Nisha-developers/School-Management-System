@@ -5,6 +5,7 @@ import { apiError } from '../../../api/axios';
 import { useSchoolStore } from '../../../store/useSchoolStore';
 import { formatSubjectArmsForClass } from '../../../utils/subjectAssignments';
 import Table from '../../../components/common/Table';
+import { useAuthStore } from '../../../store/useAuthStore.js';
 import Modal from '../../../components/common/Modal';
 import QuestionImport from './QuestionImport.jsx';
 import Button from '../../../components/common/Button';
@@ -41,6 +42,9 @@ export default function ObjExam() {
   const [activeTab, setActiveTab] = useState('config');
   const [disableQuestion, setDisableQuestion] = useState(false);
   const [openConfig, openSetConfig] = useState(false);
+    const { user } = useAuthStore();
+    const currentRole = user?.role === 'super_admin';
+   
 
   // --- FILTER STATES ---
   const [searchTerm, setSearchTerm] = useState('');
@@ -174,6 +178,7 @@ export default function ObjExam() {
       </span>
     );
   };
+  
 
   const toggleDisabled = !!selectedExam?.hasAttempts;
 
@@ -415,9 +420,11 @@ export default function ObjExam() {
             </div>
 
             <div className="flex items-center justify-between gap-3 text-xs">
-              <button onClick={handleToggleOpen} className="text-blue-600 hover:underline">
+              {currentRole && <button onClick={handleToggleOpen} className="text-blue-600 hover:underline">
                 {selectedExam.openExam ? 'Close exam (follow schedule)' : 'Open exam now'}
               </button>
+              }
+             
               <button onClick={handleDeleteExam} className="text-red-600 hover:underline">Delete exam</button>
             </div>
 

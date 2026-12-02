@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
-
+import Session from '../pages/Dashboard/Session/Session';
 
 import Login from '../pages/Login';
 import AdminSignup from '../pages/AdminSignup';
@@ -96,7 +96,7 @@ export default function AppRoutes() {
       />
       <Route path="/student/waiting" element={<ProtectedRoute allowedRoles={['student']}><ExamWaiting /></ProtectedRoute>} />
       <Route path="/Admin/exams/Login" element={<ExamLogin />} />
-
+      
       {/* Admin dashboard */}
       <Route
         path="/dashboard"
@@ -117,7 +117,10 @@ export default function AppRoutes() {
         <Route path="results/theory" element={<RecordTheoryMarks />} />
         <Route path="results/past" element={<PastResults />} />
         <Route path="results/review" element={<ReviewResults />} />
-
+  <Route
+          path="session"
+          element={<ProtectedRoute allowedRoles={['super_admin']}><Session /></ProtectedRoute>}
+        />
         <Route
           path="admin"
           element={<ProtectedRoute allowedRoles={['super_admin']}><Admin /></ProtectedRoute>}

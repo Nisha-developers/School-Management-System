@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { listStudents, addStudent, updateStudent, deleteStudent, resetStudentPassword } from '../../api/student.api';
+import { getNextStudentId } from '../../api/promotion.api';
 import { apiError } from '../../api/axios';
 import { useSchoolStore } from '../../store/useSchoolStore';
 import Table from '../../components/common/Table';
@@ -71,6 +72,16 @@ useEffect(() => {
     selectedClassArm && Array.isArray(subject.classArmIds) &&
     subject.classArmIds.some((id) => String(id) === String(selectedClassArm.id))
   );
+  // The next free Student ID is built on the server (PREFIX/CLASS/ARM/2026-27/001), so it never clashes.
+  const [suggestedId, setSuggestedId] = useState('');
+  useEffect(() => {
+    if (editing || !modalOpen || !selectedClassArm) { setSuggestedId(''); return undefined; }
+    let alive = true;
+    getNextStudentId(selectedClassArm.id)
+      .then(({ data }) => { if (alive) setSuggestedId(data.studentId); })
+      .catch(() => { if (alive) setSuggestedId(''); });
+    return () => { alive = false; };
+  }, [editing, modalOpen, selectedClassArm?.id, total]);
 
   const fetchStudents = useCallback(async () => {
     setLoading(true);
@@ -95,25 +106,10 @@ useEffect(() => {
     }
   }, [page, filterClass, filterArm, search, classArms]);
 
-function generateStudentId(schoolName, className, armName, existingCount = 0) {
-  const code = (t, n) => (t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, n).padEnd(n, 'X');
-  const serial = existingCount + 1;
-  return `${code(schoolName, 3)}/${className}/${armName}/${String(serial).padStart(3, '0')}`;
-}
+
 // existingCount = students already in this class+arm
 
-function newId() {
-  const { className, armName } = form;
-  if (!className || !armName) return 'generating...';
 
-  // count students already in this same class + arm
-  const count = students.filter(
-    (s) => s.class === className && s.arm === armName
-  ).length;
-
-  return generateStudentId(school?.name, className, armName, count);
-}
-// e.g. GRE/JSS 1/A/001  →  GRE/JSS 1/A/002  →  ...
 
   // debounce typing in search; filters/page refetch immediately
   useEffect(() => {
@@ -152,10 +148,11 @@ function newId() {
     e.preventDefault();
     setFormError('');
     if (!selectedClassArm) return setFormError('Please choose a class and an arm.');
+      if (!editing && !suggestedId) return setFormError('The Student ID is still being generated. Please try again in a moment.');
     const body = {
   firstName: form.firstName,
   lastName: form.lastName,
-  studentId: editing ? form.studentId : newId(),
+  studentId: editing ? form.studentId : suggestedId,
   classArmId: selectedClassArm.id,
   gender: form.gender || null,
   optionalSubjectIds: form.optionalSubjectIds,
@@ -347,7 +344,7 @@ function newId() {
               Student ID (auto generated)
               <input
   className={inputCls}
-  value={editing ? form.studentId : newId()}
+ value={editing ? form.studentId : (suggestedId || 'generating...')}
   required
   readOnly
 />

@@ -73,7 +73,8 @@ const ReviewResults = ({ onSubmit }) => {
       const matchesArm = filterArm ? student.arm === filterArm : true;
       return matchesSearch && matchesClass && matchesArm;
     });
-  }, [searchTerm, filterClass, filterArm]);
+  }, [students,searchTerm, filterClass, filterArm, ]);
+  console.log(filteredStudents)
 
   const uniqueClasses = [...new Set(students.map(s => s.class))].sort();
   const uniqueArms = [...new Set(students.map(s => s.arm))].sort();
@@ -84,6 +85,7 @@ const ReviewResults = ({ onSubmit }) => {
     setFilterClass('');
     setFilterArm('');
   };
+
 
   // --- SELECT A STUDENT ---
   const handleSelectStudent = async (student) => {

@@ -20,9 +20,10 @@ FilePenLine,
  ChartNoAxesColumnIncreasing,
   Settings, 
   ShieldUser,
-  X,
+  X, 
   History,
-  Activity
+  Activity,
+  CalendarRange
 } from 'lucide-react';
 
 const Sidebar = ({ isOpen, onClose }) => {
@@ -53,6 +54,8 @@ const Sidebar = ({ isOpen, onClose }) => {
   const bottomItems = [
     { label: 'Settings', icon: Settings, to:'/dashboard/settings/school' },
     { label: 'Admin', icon: ShieldUser, to: '/dashboard/admin'},
+    { label: 'Session', icon: CalendarRange, to: '/dashboard/session'},
+  
   ];
 
   return (
@@ -192,7 +195,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     to={item.to}
     end={item.end}
     onClick={onClose}
-    className={({ isActive }) => ` ${index === 1 && currentRole === 'Admin' ? 'hidden' : 'flex'}  items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+    className={({ isActive }) => ` ${index >= 1 && currentRole === 'Admin'? 'hidden' : 'flex'}  items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
       isActive
         ? 'bg-blue-50 text-blue-700'
         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
