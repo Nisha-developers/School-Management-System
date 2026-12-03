@@ -10,8 +10,6 @@ export default function Step1SchoolInfo({fields}) {
   const navigate = useNavigate();
   const determinPath = fields.includes('phone') ? '/school-setup/info2' : '/school-setup/classes';
 
-  console.log(determinPath);
-
   const { wizard, setWizardStep } = useSchoolStore();
   const info = wizard.info;
 
@@ -33,12 +31,10 @@ export default function Step1SchoolInfo({fields}) {
       // if (!info[field] || !info[field].trim()) return;
 
       if (field.toLowerCase() === 'name') {
-        console.log('HI2')
         if (/\d/.test(info[field])) return;
       }
 
       if (field.toLowerCase() === 'phone') {
-        console.log('HI3')
         if (!/^\d+$/.test(info[field])) return;
       }
     }

@@ -132,7 +132,6 @@ useEffect(() => {
   const isComplete = selectedClass && selectedSubject && selectedType;
   const location = useLocation();
 const authorize = location.state?.authorize;
-console.log(authorize);
 if(!authorize){
   navigate('/admin/exams/Login')
 }

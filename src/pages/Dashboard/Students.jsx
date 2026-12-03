@@ -51,9 +51,7 @@ useEffect(() => {
     try {
       const { data} = await getPublicSchool();
       setSchool(data.school);
-    } catch (err) {
-     console.log(err);
-    }
+    } catch {}
   })();
 }, []);  
 

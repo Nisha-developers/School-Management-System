@@ -24,7 +24,6 @@ export default function ForgotPassword() {
     setIsSubmitting(true);
 
     try {
-        console.log(email);
       await forgetPassword({ email });
       await new Promise((r) => setTimeout(r, 1000));
       setSuccess(true);

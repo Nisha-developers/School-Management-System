@@ -16,7 +16,11 @@ export default function ProtectedRoute({ children, allowedRoles, StudentStrict})
   const { user, status } = useAuthStore();
   const { mode, loaded } = useExamModeStore();
   const { pathname } = useLocation();
-  const loginPath = allowedRoles?.includes('student') ? '/student/login' : `${allowedRoles.includes('exam')? 'Admin/exams/Login':'/login'}`;
+  const loginPath = allowedRoles?.includes('exam_operator')
+    ? '/Admin/exams/Login'
+    : allowedRoles?.includes('student')
+      ? '/student/login'
+      : '/login';
   const isStudent = user?.role === 'student';
   const studentMode = localStorage.getItem('InExam');
   // First visit / page reload: try to restore the session from the refresh cookie.
@@ -28,14 +32,17 @@ export default function ProtectedRoute({ children, allowedRoles, StudentStrict})
     if (status === 'authenticated' && isStudent && !loaded) loadExamMode();
   }, [status, isStudent, loaded]);
 
+  useEffect(() => {
+    if (studentMode && StudentStrict) {
+      localStorage.removeItem('InExam');
+      navigate('/Admin/exams/Login', { replace: true });
+    }
+  }, [studentMode, StudentStrict, navigate]);
+
   if (status === 'idle' || status === 'checking') return <Loading />;
   if (status !== 'authenticated' || !user) return <Navigate to={loginPath} replace />;
   if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to={loginPath} replace />;
-  if(studentMode && StudentStrict){
-   navigate('/Admin/exams/Login');
-  localStorage.removeItem('InExam');
-  return;
-  }
+  if (studentMode && StudentStrict) return <Loading />;
 
   if (isStudent) {
     if (!loaded) return <Loading />;

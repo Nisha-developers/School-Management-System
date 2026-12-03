@@ -74,8 +74,6 @@ const ReviewResults = ({ onSubmit }) => {
       return matchesSearch && matchesClass && matchesArm;
     });
   }, [students,searchTerm, filterClass, filterArm, ]);
-  console.log(filteredStudents)
-
   const uniqueClasses = [...new Set(students.map(s => s.class))].sort();
   const uniqueArms = [...new Set(students.map(s => s.arm))].sort();
   const hasActiveFilters = searchTerm || filterClass || filterArm;

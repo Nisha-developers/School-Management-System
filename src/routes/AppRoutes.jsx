@@ -1,48 +1,45 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
-import Session from '../pages/Dashboard/Session/Session';
 
-import Login from '../pages/Login';
-import AdminSignup from '../pages/AdminSignup';
-
-import Error from '../pages/Error';
-import ExamLogin from '../pages/ExamLogin';
-
-
-import Step1SchoolInfo from '../pages/SchoolSetup/Step1SchoolInfo';
-import Step2Arms from '../pages/SchoolSetup/Step2Arms';
-import Step3Classes from '../pages/SchoolSetup/Step3Classes';
-import Step4Subjects from '../pages/SchoolSetup/Step4Subjects';
-import ExamWaiting from '../pages/Student/ExamWaiting';
-
-import DashboardLayout from '../components/Layout/DashboardLayout';
-import Overview from '../pages/Dashboard/Overview';
-import Students from '../pages/Dashboard/Students';
-import ObjExam from '../pages/Dashboard/Exams/ObjExam';
-import TheoryExam from '../pages/Dashboard/Exams/TheoryExam';
-import QuestionImport from '../pages/Dashboard/Exams/QuestionImport';
-import ViewResults from '../pages/Dashboard/Results/ViewResults';
-import RecordTheoryMarks from '../pages/Dashboard/Results/RecordTheoryMarks';
-import PastResults from '../pages/Dashboard/Results/PastResults';
-import SchoolSettings from '../pages/Dashboard/Settings/SchoolSettings';
-import ArmSettings from '../pages/Dashboard/Settings/ArmSettings';
-import SubjectSettings from '../pages/Dashboard/Settings/SubjectSettings';
-import DeleteSchool from '../pages/Dashboard/Settings/DeleteSchool';
-import StudentDashboard from '../pages/Student/StudentDashboard';
-import AvailableExams from '../pages/Student/AvailableExams';
-import ExamInstructions from '../pages/Student/ExamInstructions';
-import TakeExam from '../pages/Student/TakeExam';
-import MyResults from '../pages/Student/MyResults';
-import Admin from '../pages/Dashboard/Admin/Admin';
-import Superior from '../pages/Dashboard/Admin/Superior';
-import Activities from '../pages/Dashboard/Activities';
-import ReviewResults from '../pages/Dashboard/Results/ReviewResults';
-import Homepage from '../pages/Homepage/Homepage';
-import Help from '../pages/Homepage/Help';
-import StudentLogin from '../pages/Student/StudentLogin';
-import ForgotPassword from '../pages/ForgetPassword';
-import ResetPassword from '../pages/ResetPassword';
-import ExamCompleted from '../pages/Student/ExamCompleted';
+const Session = lazy(() => import('../pages/Dashboard/Session/Session'));
+const Login = lazy(() => import('../pages/Login'));
+const AdminSignup = lazy(() => import('../pages/AdminSignup'));
+const Error = lazy(() => import('../pages/Error'));
+const ExamLogin = lazy(() => import('../pages/ExamLogin'));
+const Step1SchoolInfo = lazy(() => import('../pages/SchoolSetup/Step1SchoolInfo'));
+const Step2Arms = lazy(() => import('../pages/SchoolSetup/Step2Arms'));
+const Step3Classes = lazy(() => import('../pages/SchoolSetup/Step3Classes'));
+const Step4Subjects = lazy(() => import('../pages/SchoolSetup/Step4Subjects'));
+const ExamWaiting = lazy(() => import('../pages/Student/ExamWaiting'));
+const DashboardLayout = lazy(() => import('../components/Layout/DashboardLayout'));
+const Overview = lazy(() => import('../pages/Dashboard/Overview'));
+const Students = lazy(() => import('../pages/Dashboard/Students'));
+const ObjExam = lazy(() => import('../pages/Dashboard/Exams/ObjExam'));
+const TheoryExam = lazy(() => import('../pages/Dashboard/Exams/TheoryExam'));
+const QuestionImport = lazy(() => import('../pages/Dashboard/Exams/QuestionImport'));
+const ViewResults = lazy(() => import('../pages/Dashboard/Results/ViewResults'));
+const RecordTheoryMarks = lazy(() => import('../pages/Dashboard/Results/RecordTheoryMarks'));
+const PastResults = lazy(() => import('../pages/Dashboard/Results/PastResults'));
+const SchoolSettings = lazy(() => import('../pages/Dashboard/Settings/SchoolSettings'));
+const ArmSettings = lazy(() => import('../pages/Dashboard/Settings/ArmSettings'));
+const SubjectSettings = lazy(() => import('../pages/Dashboard/Settings/SubjectSettings'));
+const DeleteSchool = lazy(() => import('../pages/Dashboard/Settings/DeleteSchool'));
+const StudentDashboard = lazy(() => import('../pages/Student/StudentDashboard'));
+const AvailableExams = lazy(() => import('../pages/Student/AvailableExams'));
+const ExamInstructions = lazy(() => import('../pages/Student/ExamInstructions'));
+const TakeExam = lazy(() => import('../pages/Student/TakeExam'));
+const MyResults = lazy(() => import('../pages/Student/MyResults'));
+const Admin = lazy(() => import('../pages/Dashboard/Admin/Admin'));
+const Superior = lazy(() => import('../pages/Dashboard/Admin/Superior'));
+const Activities = lazy(() => import('../pages/Dashboard/Activities'));
+const ReviewResults = lazy(() => import('../pages/Dashboard/Results/ReviewResults'));
+const Homepage = lazy(() => import('../pages/Homepage/Homepage'));
+const Help = lazy(() => import('../pages/Homepage/Help'));
+const StudentLogin = lazy(() => import('../pages/Student/StudentLogin'));
+const ForgotPassword = lazy(() => import('../pages/ForgetPassword'));
+const ResetPassword = lazy(() => import('../pages/ResetPassword'));
+const ExamCompleted = lazy(() => import('../pages/Student/ExamCompleted'));
 
 const ADMIN_ROLES = ['admin', 'super_admin'];
 
@@ -51,6 +48,7 @@ export default function AppRoutes() {
   const question2 = ['email', 'HeadLine', 'Description', 'Logo'];
 
   return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-gray-500">Loading page…</div>}>
     <Routes>
       {/* Public */}
       <Route path="/" element={<Homepage />} />
@@ -135,5 +133,6 @@ export default function AppRoutes() {
 
       <Route path="*" element={<Error />} />
     </Routes>
+    </Suspense>
   );
 }

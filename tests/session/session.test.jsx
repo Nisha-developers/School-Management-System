@@ -69,7 +69,7 @@ describe('Start New Session', () => {
     await userEvent.type(screen.getByPlaceholderText(/PROMOTE/), 'PROMOTE');
     expect(now.disabled).toBe(false);
     await userEvent.click(now);
-    await waitFor(() => expect(api.startNewSession).toHaveBeenCalledWith('PROMOTE'));
+    await waitFor(() => expect(api.startNewSession).toHaveBeenCalledWith('PROMOTE', undefined));
     expect(await screen.findByText(/Session 2027\/2028 has started/)).toBeTruthy();
   });
 
