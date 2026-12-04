@@ -42,9 +42,18 @@ export default function Results() {
   const printRef = useRef(null);
 const { print } = usePrint();
 const school = useSchoolStore((s) => s.school); // has name, address, phone, email, motto, logo
+const loadSchool = useSchoolStore((s) => s.loadSchool);
+const schoolLoaded = useSchoolStore((s) => s.loaded);
 const [printStudent, setPrintStudent] = useState(null);
 const [printReview, setPrintReview] = useState(null);
+const [printSchool, setPrintSchool] = useState(null);
   const [msg, setMsg] = useState({ type: '', text: '' });
+
+  useEffect(() => {
+    if (!schoolLoaded) {
+      loadSchool().catch((err) => setMsg({ type: 'error', text: apiError(err, 'Could not load school information.') }));
+    }
+  }, [loadSchool, schoolLoaded]);
 
   // terms/sessions (default to the current term)
   useEffect(() => {
@@ -58,10 +67,22 @@ const [printReview, setPrintReview] = useState(null);
 
 // Fetch the review for a student, then print
 const handlePrintStudent = async (student) => {
-
-
   setPrintStudent(student);
   setPrintReview(null);
+  setPrintSchool(null);
+
+  let schoolForPrint = school;
+  if (!schoolForPrint) {
+    try {
+      const data = await loadSchool();
+      schoolForPrint = data.school;
+    } catch (err) {
+      setMsg({ type: 'error', text: apiError(err, 'Could not load school information for printing.') });
+      return;
+    }
+  }
+  setPrintSchool(schoolForPrint);
+
   try {
     const { data } = await getReview({ studentId: student.uid ?? student.id });
     setPrintReview(data.review || null);
@@ -581,7 +602,7 @@ const handlePrintStudent = async (student) => {
   {printStudent && (
     <ReportSheet
       ref={printRef}
-      school={school}
+      school={printSchool}
       student={{
         name: printStudent.name,
         id: printStudent.id,
