@@ -25,7 +25,7 @@ const ReportSheet = forwardRef(function ReportSheet(
     { key: 'creativity', label: 'Creativity' },
     { key: 'concentration', label: 'Concentration' },
   ];
-  console.log(school);
+ 
   const BEHAVIORAL = [
     { key: 'punctuality', label: 'Punctuality' },
     { key: 'neatness', label: 'Neatness' },
