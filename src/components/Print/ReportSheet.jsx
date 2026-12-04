@@ -65,7 +65,6 @@ const ReportSheet = forwardRef(function ReportSheet(
     summary?.average ??
     (totalObtainable ? (totalObtained / totalObtainable) * 100 : 0);
   const status = summary?.status ?? (average >= 40 ? 'Passed' : 'Failed');
-
   return (
     <div ref={ref} className="report-sheet">
       <style>{`
