@@ -58,7 +58,7 @@ const [printReview, setPrintReview] = useState(null);
 
 // Fetch the review for a student, then print
 const handlePrintStudent = async (student) => {
-  console.log(school)
+
 
   setPrintStudent(student);
   setPrintReview(null);
