@@ -64,7 +64,7 @@ export default function ExamCompleted({
   window.history.pushState(null, '', window.location.href);
 
   const handlePopState = () => {
-    navigate('/students', { replace: true });
+    navigate('/student', { replace: true });
   };
 
   window.addEventListener('popstate', handlePopState);
