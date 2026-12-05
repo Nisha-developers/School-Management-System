@@ -57,9 +57,9 @@ export default function QuestionImport({ exam: examProp, onChanged }) {
   const tfOn = !!exam?.trueOrFalse;
   const optionKeys = manualIsTF ? ['A', 'B'] : ['A', 'B', 'C', 'D'];
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async ({ showLoading = false } = {}) => {
     if (!examId) return;
-    setIsLoading(true);
+    if (showLoading) setIsLoading(true);
     try {
       const [{ data: q }, { data: e }] = await Promise.all([listQuestions(examId), getExamAdmin(examId)]);
       setQuestions(q.questions);
@@ -68,13 +68,13 @@ export default function QuestionImport({ exam: examProp, onChanged }) {
     } catch (err) {
       setMsg({ type: 'error', text: apiError(err, 'Could not load this exam.') });
     } finally {
-      setIsLoading(false);
+      if (showLoading) setIsLoading(false);
     }
   }, [examId]);
 
   useEffect(() => {
     setPreview([]); setPreviewInfo(null); setMsg({ type: '', text: '' });
-    refresh();
+    refresh({ showLoading: true });
   }, [refresh]);
 
   useEffect(() => {
