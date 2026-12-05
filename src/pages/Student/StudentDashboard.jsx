@@ -5,6 +5,7 @@ import { signOut } from '../../utils/session';
 import { changeStudentPassword } from '../../api/auth.api';
 import { apiError } from '../../api/axios';
 import Button from '../../components/common/Button';
+import { Spinner } from '../../components/common/Spinner';
 
 export default function StudentDashboard() {
   const navigate = useNavigate();
@@ -74,7 +75,7 @@ export default function StudentDashboard() {
           value={form.newPassword} onChange={(e) => setForm({ ...form, newPassword: e.target.value })} />
         <input type="password" className={field} placeholder="Confirm new password" required
           value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} />
-        <Button type="submit" disabled={busy} className="w-full">{busy ? 'Saving...' : 'Change Password'}</Button>
+        <Button type="submit" disabled={busy} className="w-full">{busy ? <span className="inline-flex items-center gap-2"><Spinner size="sm" />Saving…</span> : 'Change Password'}</Button>
       </form>
     </div>
   );

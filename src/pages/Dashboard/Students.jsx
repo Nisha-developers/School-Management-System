@@ -4,6 +4,7 @@ import { getNextStudentId } from '../../api/promotion.api';
 import { apiError } from '../../api/axios';
 import { useSchoolStore } from '../../store/useSchoolStore';
 import Table from '../../components/common/Table';
+import { Spinner, TopProgressBar, useDelayedLoading } from '../../components/common/Spinner';
 import {  getPublicSchool } from '../../api/school.api';
 import Modal from '../../components/common/Modal';
 import Button from '../../components/common/Button';
@@ -41,6 +42,7 @@ export default function Students() {
   const [form, setForm] = useState(emptyForm);
   const [formError, setFormError] = useState('');
   const [saving, setSaving] = useState(false);
+  const showRefreshProgress = useDelayedLoading(loading && students.length > 0);
 
   useEffect(() => { loadSchool().catch(() => {}); }, [loadSchool]);
 
@@ -215,6 +217,7 @@ useEffect(() => {
 
   return (
     <div className="space-y-6">
+      <TopProgressBar active={showRefreshProgress} />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Students List</h1>
         <Button
@@ -269,6 +272,7 @@ useEffect(() => {
           <Table
             columns={columns}
             rows={loading && students.length === 0 ? [] : students}
+            isLoading={loading}
             actions={(row) => (
               <div className="flex items-center gap-3">
                 <button title="Delete" onClick={() => handleDelete(row)} className="text-gray-400 hover:text-red-500 transition-colors">
@@ -378,7 +382,7 @@ useEffect(() => {
           <div className="pt-2">
             <Button type="submit" disabled={saving}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2.5 rounded-lg transition-colors disabled:opacity-60">
-              {saving ? 'Saving...' : editing ? 'Save Changes' : 'Save Student'}
+              {saving ? <span className="inline-flex items-center gap-2"><Spinner size="sm" className="border-white/30 border-t-white" />Saving…</span> : editing ? 'Save Changes' : 'Save Student'}
             </Button>
           </div>
         </form>

@@ -1,7 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { checkSchoolExists, getPublicSchool } from '../../api/school.api';
+import { apiError } from '../../api/axios';
 import Button from '../../components/common/Button';
+import { SkeletonPage } from '../../components/common/Spinner';
 import { 
   Search, 
   BookOpen, 
@@ -21,16 +23,29 @@ export default function Homepage() {
   const navigate = useNavigate();
   const [checking, setChecking] = useState(false);
   const [schooDetail, setSchoolDetail] = useState(null);
+  const [isLoadingSchool, setIsLoadingSchool] = useState(true);
+  const [schoolError, setSchoolError] = useState('');
 
   // Show the school's own name/headline once it exists; on a brand-new install
   // there is no school yet, so send the visitor straight to the setup wizard.
   useEffect(() => {
+    let active = true;
     getPublicSchool()
       .then(({ data }) => {
-        if (!data.school) return navigate('/school-setup/info', { replace: true });
+        if (!active) return;
+        if (!data.school) {
+          navigate('/school-setup/info', { replace: true });
+          return;
+        }
         setSchoolDetail({ name: data.school.name, HeadLine: data.school.headline, description: data.school.description });
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (active) setSchoolError(apiError(err, 'Could not load school details.'));
+      })
+      .finally(() => {
+        if (active) setIsLoadingSchool(false);
+      });
+    return () => { active = false; };
   }, [navigate]);
 
   // --- YOUR ORIGINAL GET STARTED LOGIC (UNTOUCHED) ---
@@ -48,8 +63,15 @@ export default function Homepage() {
     }
   };
 
+  if (isLoadingSchool) return <SkeletonPage />;
+
   return (
     <div className="min-h-screen bg-white  text-gray-900 overflow-x-hidden">
+      {schoolError && (
+        <p role="alert" className="bg-red-50 px-4 py-2 text-center text-sm text-red-700">
+          {schoolError}
+        </p>
+      )}
       
       {/* Section 1 */}
       <Navbar handlegetstart={handleGetStarted} checkingva={checking} />

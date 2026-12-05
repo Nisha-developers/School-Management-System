@@ -4,7 +4,8 @@ import { availableExams } from '../../api/exam.api';
 import { apiError } from '../../api/axios';
 import { useExamModeStore } from '../../store/useExamModeStore';
 import Button from '../../components/common/Button';
-import { AlertCircle, ArrowRight, GraduationCap, Loader2, User } from 'lucide-react';
+import { Spinner } from '../../components/common/Spinner';
+import { AlertCircle, ArrowRight, GraduationCap, User } from 'lucide-react';
 
 export default function ExamStudentId() {
   const navigate = useNavigate();
@@ -18,6 +19,7 @@ export default function ExamStudentId() {
       navigate(`/student/exams/${encodeURIComponent(mode.examId)}/instructions`, { replace: true });
     } else {
       useExamModeStore.getState().clear();
+      useExamModeStore.getState().setExamKioskActive(true);
     }
   }, [mode, navigate]);
 
@@ -29,7 +31,7 @@ export default function ExamStudentId() {
     try {
       const { data } = await availableExams({ studentId: studentId.trim() });
       useExamModeStore.getState().clear();
-      useExamModeStore.getState().setExamStudentId(data.student.studentId);
+      useExamModeStore.getState().setExamStudent(data.student);
       navigate('/exams/rooms', { replace: true });
     } catch (err) {
       setError(apiError(err, 'Could not verify this Student ID.'));
@@ -78,7 +80,7 @@ export default function ExamStudentId() {
           <Button type="submit" disabled={isSubmitting} className="w-full flex items-center justify-center gap-2">
             {isSubmitting ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Spinner size="sm" />
                 Checking…
               </>
             ) : (

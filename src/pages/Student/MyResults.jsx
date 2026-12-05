@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { myResults } from '../../api/result.api';
 import { apiError } from '../../api/axios';
+import { Spinner } from '../../components/common/Spinner';
 import { useAuthStore } from '../../store/useAuthStore';
 import { 
   Award, 
@@ -43,13 +44,15 @@ export default function MyResults() {
   const [results, setResults] = useState([]);
   const [remarks, setRemarks] = useState({});
   const [loadError, setLoadError] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
   const [expandedTerms, setExpandedTerms] = useState({});
 
   // --- YOUR ORIGINAL FETCH LOGIC (UNTOUCHED) ---
   useEffect(() => {
     myResults()
       .then(({ data }) => { setResults(data.results); setRemarks(data.remarks); })
-      .catch((err) => setLoadError(apiError(err, 'Could not load your results.')));
+      .catch((err) => setLoadError(apiError(err, 'Could not load your results.')))
+      .finally(() => setIsLoading(false));
   }, []);
 
   // only released results ever reach this page
@@ -184,7 +187,12 @@ export default function MyResults() {
         {/* ========================================================= */}
         {/* RESULTS BY SESSION */}
         {/* ========================================================= */}
-        {sortedSessions.length > 0 ? (
+        {isLoading ? (
+          <div className="flex items-center justify-center gap-2 py-12 text-sm text-gray-500" role="status">
+            <Spinner />
+            Loading results…
+          </div>
+        ) : sortedSessions.length > 0 ? (
           <div className="space-y-6">
             {sortedSessions.map((session) => (
               <div 
@@ -424,7 +432,7 @@ export default function MyResults() {
             </div>
             <h3 className="text-sm font-semibold text-gray-900">{loadError || 'No results yet'}</h3>
             <p className="text-sm text-gray-500 mt-1 max-w-xs mx-auto">
-              No released results are available at this time. Check back later.
+              {loadError ? 'Please try again later.' : 'No released results are available at this time. Check back later.'}
             </p>
           </div>
         )}

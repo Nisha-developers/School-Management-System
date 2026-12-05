@@ -55,7 +55,7 @@ const Error = ({
 
             {/* Primary Action */}
             <Link
-              to="/"
+              to={`${code === '404'? '/': '/students'}`}
               className="inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
             >
               <Home className="w-4 h-4" />

@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { listStudents } from '../../../api/student.api';
 import { getReview, saveReview } from '../../../api/result.api';
 import { apiError } from '../../../api/axios';
+import { Spinner } from '../../../components/common/Spinner';
 import { 
   Search, 
   ChevronDown, 
@@ -52,6 +53,8 @@ const ReviewResults = ({ onSubmit }) => {
   const [teacherRemark, setTeacherRemark] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [students, setStudents] = useState([]);
+  const [isLoadingStudents, setIsLoadingStudents] = useState(true);
+  const [isLoadingReview, setIsLoadingReview] = useState(false);
   const [msg, setMsg] = useState({ type: '', text: '' });
 
   useEffect(() => {
@@ -59,7 +62,8 @@ const ReviewResults = ({ onSubmit }) => {
       .then(({ data }) => setStudents(data.students.map((st) => ({
         uid: st.id, id: st.studentId, name: `${st.firstName} ${st.lastName}`, class: st.class, arm: st.arm, gender: st.gender,
       }))))
-      .catch((err) => setMsg({ type: 'error', text: apiError(err, 'Could not load students.') }));
+      .catch((err) => setMsg({ type: 'error', text: apiError(err, 'Could not load students.') }))
+      .finally(() => setIsLoadingStudents(false));
   }, []);
 
   // --- FILTERING LOGIC ---
@@ -96,6 +100,7 @@ const ReviewResults = ({ onSubmit }) => {
     setAcademicRemark('');
     setBehavioralRemark('');
     setTeacherRemark('');
+    setIsLoadingReview(true);
     try {
       const { data } = await getReview({ studentId: student.uid });   // current term
       if (data.review) {
@@ -106,6 +111,7 @@ const ReviewResults = ({ onSubmit }) => {
         setTeacherRemark(data.review.teacherRemark);
       }
     } catch { /* a missing review is fine — start blank */ }
+    finally { setIsLoadingReview(false); }
   };
 
   // --- BACK TO SEARCH ---
@@ -249,7 +255,12 @@ const ReviewResults = ({ onSubmit }) => {
             </div>
           </div>
 
-          {filteredStudents.length > 0 ? (
+          {isLoadingStudents ? (
+            <div className="flex items-center justify-center gap-2 py-12 text-sm text-gray-500" role="status">
+              <Spinner />
+              Loading students…
+            </div>
+          ) : filteredStudents.length > 0 ? (
             <div className="p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredStudents.map((student) => (
                 <div
@@ -289,7 +300,7 @@ const ReviewResults = ({ onSubmit }) => {
                 </div>
               ))}
             </div>
-          ) : (
+          ) : msg.type === 'error' ? null : (
             /* Empty State */
             <div className="py-16 flex flex-col items-center justify-center text-center px-4">
               <div className="w-12 h-12 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center mb-4">
@@ -315,6 +326,10 @@ const ReviewResults = ({ onSubmit }) => {
   // =========================================================
   // STEP 2: REVIEW FORM FOR SELECTED STUDENT
   // =========================================================
+  if (isLoadingReview) {
+    return <div className="flex min-h-48 items-center justify-center gap-2 text-sm text-gray-500" role="status"><Spinner />Loading student review…</div>;
+  }
+
   return (
     <div className="w-full flex flex-col max-w-4xl mx-auto space-y-6 h-[85vh]">
       
@@ -512,8 +527,8 @@ const ReviewResults = ({ onSubmit }) => {
           >
             {isSaving ? (
               <>
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                Saving...
+                <Spinner size="sm" className="border-white/30 border-t-white" />
+                Saving…
               </>
             ) : (
               <>

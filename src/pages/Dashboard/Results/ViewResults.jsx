@@ -3,6 +3,7 @@ import { viewResults, releaseResults } from '../../../api/result.api';
 import { listExams } from '../../../api/exam.api';
 import { getAcademicTerms } from '../../../api/school.api';
 import { apiError } from '../../../api/axios';
+import { Spinner } from '../../../components/common/Spinner';
 import ReportSheet from '../../../components/Print/ReportSheet';
 import { usePrint } from '../../../components/Print/usePrint';
 import { getReview } from '../../../api/result.api'; // already used in ReviewResults
@@ -39,6 +40,7 @@ export default function Results() {
   const [session, setSession] = useState('');
   const [term, setTerm] = useState('');
   const [loading, setLoading] = useState(true);
+  const [isLoadingTerms, setIsLoadingTerms] = useState(true);
   const printRef = useRef(null);
 const { print } = usePrint();
 const school = useSchoolStore((s) => s.school); // has name, address, phone, email, motto, logo
@@ -61,7 +63,11 @@ const [printSchool, setPrintSchool] = useState(null);
       setSessions(data.sessions);
       setSession(data.current.session);
       setTerm(data.current.term);
-    }).catch((err) => setMsg({ type: 'error', text: apiError(err) }));
+      if (!data.current.session || !data.current.term) setLoading(false);
+    }).catch((err) => {
+      setMsg({ type: 'error', text: apiError(err) });
+      setLoading(false);
+    }).finally(() => setIsLoadingTerms(false));
   }, []);
 
 
@@ -248,7 +254,7 @@ const handlePrintStudent = async (student) => {
           >
             {isExporting ? (
               <>
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                <Spinner size="sm" className="border-white/30 border-t-white" />
                 Exporting...
               </>
             ) : (
@@ -362,7 +368,12 @@ const handlePrintStudent = async (student) => {
         </div>
 
         <div className="overflow-x-auto">
-          {groupedByClass.length > 0 ? (
+          {isLoadingTerms || loading ? (
+            <div className="flex items-center justify-center gap-2 py-16 text-sm text-gray-500" role="status">
+              <Spinner />
+              Loading results…
+            </div>
+          ) : groupedByClass.length > 0 ? (
             <table className="w-full text-left border-collapse min-w-[1200px]">
               <thead>
                 {/* Top Header Row: Student Info + Subjects */}
@@ -559,7 +570,7 @@ const handlePrintStudent = async (student) => {
                 ))}
               </tbody>
             </table>
-          ) : (
+          ) : msg.type === 'error' ? null : (
             <div className="py-16 flex flex-col items-center justify-center text-center px-4">
               <div className="w-12 h-12 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center mb-4">
                 <Search className="w-5 h-5 text-gray-400" />

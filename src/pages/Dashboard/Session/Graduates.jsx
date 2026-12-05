@@ -3,10 +3,12 @@ import { getGraduates, deleteGraduates, downloadGraduatesCsv } from '../../../ap
 import { apiError } from '../../../api/axios';
 import Modal from '../../../components/common/Modal';
 import Button from '../../../components/common/Button';
+import { Spinner } from '../../../components/common/Spinner';
 
 // Students from the highest class. They can still log in to see their results until they are deleted here.
 export default function Graduates() {
   const [list, setList] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [picked, setPicked] = useState([]);
   const [open, setOpen] = useState(false);
   const [word, setWord] = useState('');
@@ -14,12 +16,15 @@ export default function Graduates() {
   const [notice, setNotice] = useState({ type: '', text: '' });
 
   const load = useCallback(async () => {
+    setIsLoading(true);
     try {
       const { data } = await getGraduates();
       setList(data.graduates);
       setPicked([]);
     } catch (err) {
       setNotice({ type: 'error', text: apiError(err, 'Could not load the graduates.') });
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -49,7 +54,7 @@ export default function Graduates() {
     }
   };
 
-  if (!list && !notice.text) return <p className="text-sm text-gray-500">Loading...</p>;
+  if (isLoading && !list) return <div className="flex items-center gap-2 text-sm text-gray-500" role="status"><Spinner size="sm" />Loading graduates…</div>;
 
   const count = picked.length || (list ? list.length : 0);
 
@@ -110,7 +115,7 @@ export default function Graduates() {
         />
         <div className="flex justify-end gap-2">
           <Button variant="outline" disabled={busy} onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="danger" disabled={busy || word !== 'DELETE'} onClick={remove}>{busy ? 'Deleting...' : 'Delete permanently'}</Button>
+          <Button variant="danger" disabled={busy || word !== 'DELETE'} onClick={remove}>{busy ? <span className="inline-flex items-center gap-2"><Spinner size="sm" />Deleting…</span> : 'Delete permanently'}</Button>
         </div>
       </Modal>
     </div>

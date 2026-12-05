@@ -5,12 +5,11 @@ import { useExamStore } from '../../store/useExamStore';
 import { useExamModeStore } from '../../store/useExamModeStore';
 import { apiError } from '../../api/axios';
 import Button from '../../components/common/Button';
+import { Spinner } from '../../components/common/Spinner';
 
 import { 
   AlertCircle, 
   BookOpen, 
-  Loader2, 
-  User, 
   Clock, 
   ShieldAlert, 
   CheckCircle2, 
@@ -26,35 +25,42 @@ export default function ExamInstructions() {
   const { id } = useParams();
   const navigate = useNavigate();
   const setActiveAttempt = useExamStore((state) => state.setActiveAttempt);
+  const studentId = useExamModeStore((state) => state.examStudentId);
   const [exam, setExam] = useState(null);
-  const [studentId, setStudentId] = useState('');
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
   const [isBusy, setIsBusy] = useState(false);
 
   useEffect(() => {
+    if (!studentId) {
+      navigate('/students', { replace: true });
+      return undefined;
+    }
+
     let active = true;
-    availableExams()
+    availableExams({ studentId })
       .then(({ data }) => {
-        if (active) setExam(data.exams?.find((item) => String(item.id) === String(id)) || null);
+        if (active) {
+          const availableExam = data.exams?.find((item) => String(item.id) === String(id)) || null;
+          setExam(availableExam);
+          if (!availableExam) setError('This exam is no longer active or is not available to this student.');
+        }
       })
       .catch((err) => {
         if (active) setError(apiError(err, 'Could not load exam instructions.'));
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
       });
     return () => { active = false; };
-  }, [id]);
+  }, [id, navigate, studentId]);
 
   const handleStart = async (event) => {
     event.preventDefault();
-    if (!studentId.trim()) {
-      setError('Please enter your Student ID to continue.');
-      return;
-    }
     setError('');
     setIsBusy(true);
     try {
-     const { data } = await startAttempt(id, {
-  studentId: studentId.trim(),
-});
+      const { data } = await startAttempt(id);
 
 if (!data.candidateAccessToken) {
   throw new Error('The server did not return a candidate access token.');
@@ -106,6 +112,10 @@ navigate(`/student/exams/${encodeURIComponent(id)}/take`);
       text: 'For Theory exams, your typed or uploaded answers are recorded for teacher review.',
     },
   ];
+
+  if (isLoading) {
+    return <div className="min-h-screen flex items-center justify-center gap-2 text-sm text-gray-500" role="status"><Spinner />Loading exam instructions…</div>;
+  }
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 lg:p-6">
@@ -252,28 +262,6 @@ navigate(`/student/exams/${encodeURIComponent(id)}/take`);
             {/* FORM */}
             {/* ========================================================= */}
             <form onSubmit={handleStart} className="space-y-4 pt-2 border-t border-gray-100">
-              
-              <label className="block space-y-1.5 pt-4">
-                <span className="text-xs font-medium text-gray-700 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-gray-400" />
-                  Student ID <span className="text-red-500">*</span>
-                </span>
-                <input
-                  type="text"
-                  value={studentId}
-                  onChange={(event) => {
-                    setStudentId(event.target.value);
-                    if (error) setError('');
-                  }}
-                  placeholder="e.g. SCH/JSS1/A/001"
-                  className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors"
-                  required
-                />
-                <p className="text-xs text-gray-400 mt-1">
-                  Enter the Student ID provided by your school to begin the exam.
-                </p>
-              </label>
-
               <div className="flex justify-end">
                 <Button 
                   type="submit" 
@@ -282,7 +270,7 @@ navigate(`/student/exams/${encodeURIComponent(id)}/take`);
                 >
                   {isBusy ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Spinner size="sm" />
                       Starting…
                     </>
                   ) : (

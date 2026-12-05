@@ -4,6 +4,7 @@ import { studentLogin } from '../../api/auth.api';
 import { apiError } from '../../api/axios';
 import { useAuthStore } from '../../store/useAuthStore';
 import Button from '../../components/common/Button';
+import { Spinner } from '../../components/common/Spinner';
 import { 
   User, 
   Lock, 
@@ -12,7 +13,6 @@ import {
   AlertCircle, 
   GraduationCap,
   ArrowRight,
-  Loader2
 } from 'lucide-react';
 
 export default function StudentLogin() {
@@ -140,7 +140,7 @@ export default function StudentLogin() {
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Spinner size="sm" />
                     Signing in... 
                   </>
                 ) : (

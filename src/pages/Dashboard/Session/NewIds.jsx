@@ -3,6 +3,7 @@ import { getIdChanges } from '../../../api/promotion.api';
 import { apiError } from '../../../api/axios';
 import { usePrint } from '../../../components/Print/usePrint';
 import Button from '../../../components/common/Button';
+import { Spinner } from '../../../components/common/Spinner';
 
 const OUTCOME = { promoted: 'Promoted', repeated: 'Repeating', graduated: 'Graduated' };
 const where = (s) => [s.toClass, s.toArm].filter(Boolean).join(' ')
@@ -23,7 +24,7 @@ export default function NewIds() {
   const rows = (data?.students || []).filter((s) => !cls || (s.toClass || s.fromClass) === cls);
 
   if (error) return <p className="text-sm text-red-700 bg-red-50 rounded-md px-3 py-2">{error}</p>;
-  if (!data) return <p className="text-sm text-gray-500">Loading...</p>;
+  if (!data) return <div className="flex items-center gap-2 text-sm text-gray-500" role="status"><Spinner size="sm" />Loading ID changes…</div>;
   if (!data.batch) return <p className="text-sm text-gray-500">No new session has been started yet, so there are no ID changes.</p>;
 
   return (

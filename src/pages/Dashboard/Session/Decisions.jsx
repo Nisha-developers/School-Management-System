@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getDecisions, saveDecisions } from '../../../api/promotion.api';
 import { apiError } from '../../../api/axios';
 import Button from '../../../components/common/Button';
+import { Spinner } from '../../../components/common/Spinner';
 
 // Students who did not pass (or whose class skipped Third Term and is set to "decide manually").
 export default function Decisions() {
@@ -41,7 +42,7 @@ export default function Decisions() {
   const undecided = (students || []).filter((s) => !s.decision);
   const all = (decision) => send(undecided.map((s) => ({ studentId: s.id, decision })));
 
-  if (!students && !error) return <p className="text-sm text-gray-500">Loading...</p>;
+  if (!students && !error) return <div className="flex items-center gap-2 text-sm text-gray-500" role="status"><Spinner size="sm" />Loading students…</div>;
 
   const btn = (s, decision, label, activeCls) => (
     <button

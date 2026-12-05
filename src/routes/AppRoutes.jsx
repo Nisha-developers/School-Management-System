@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { LoadingScreen } from '../components/common/Spinner';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './ProtectedRoute';
 
@@ -6,7 +7,6 @@ const Session = lazy(() => import('../pages/Dashboard/Session/Session'));
 const Login = lazy(() => import('../pages/Login'));
 const AdminSignup = lazy(() => import('../pages/AdminSignup'));
 const Error = lazy(() => import('../pages/Error'));
-const ExamLogin = lazy(() => import('../pages/ExamLogin'));
 const Step1SchoolInfo = lazy(() => import('../pages/SchoolSetup/Step1SchoolInfo'));
 const Step2Arms = lazy(() => import('../pages/SchoolSetup/Step2Arms'));
 const Step3Classes = lazy(() => import('../pages/SchoolSetup/Step3Classes'));
@@ -37,6 +37,7 @@ const ReviewResults = lazy(() => import('../pages/Dashboard/Results/ReviewResult
 const Homepage = lazy(() => import('../pages/Homepage/Homepage'));
 const Help = lazy(() => import('../pages/Homepage/Help'));
 const StudentLogin = lazy(() => import('../pages/Student/StudentLogin'));
+const ExamStudentId = lazy(() => import('../pages/Student/ExamStudentId'));
 const ForgotPassword = lazy(() => import('../pages/ForgetPassword'));
 const ResetPassword = lazy(() => import('../pages/ResetPassword'));
 const ExamCompleted = lazy(() => import('../pages/Student/ExamCompleted'));
@@ -48,11 +49,15 @@ export default function AppRoutes() {
   const question2 = ['email', 'HeadLine', 'Description', 'Logo'];
 
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-sm text-gray-500">Loading page…</div>}>
+    <Suspense fallback={<LoadingScreen message="Loading page…" />}>
     <Routes>
       {/* Public */}
       <Route path="/" element={<Homepage />} />
       <Route path="/help" element={<Help />} />
+      <Route
+        path="/error"
+        element={<Error code="403" title="Access Denied" message="You are not allowed to perform these activities." />}
+      />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<AdminSignup />} />
       {/* Reset Password */}
@@ -69,36 +74,75 @@ export default function AppRoutes() {
       {/* Student */}
       <Route path="/student/login" element={<StudentLogin />} />
       <Route
+        path="/students"
+        element={
+          <ProtectedRoute
+            allowedRoles={ADMIN_ROLES}
+            unauthenticatedPath="/error"
+            unauthorizedPath="/error"
+          >
+            <ExamStudentId />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/student/dashboard"
         element={<ProtectedRoute allowedRoles={['student']}><StudentDashboard /></ProtectedRoute>}
       />
       <Route
         path="/exams/rooms"
-        element={<ProtectedRoute allowedRoles={['exam_operator']} StudentStrict><AvailableExams /></ProtectedRoute>}
+        element={
+          <ProtectedRoute
+            allowedRoles={ADMIN_ROLES}
+            unauthenticatedPath="/error"
+            unauthorizedPath="/error"
+          >
+            <AvailableExams />
+          </ProtectedRoute>
+        }
       />
       <Route
         path="/student/exams/:id/instructions"
-        element={<ProtectedRoute allowedRoles={['exam_operator']}><ExamInstructions /></ProtectedRoute>}
+        element={
+          <ProtectedRoute allowedRoles={ADMIN_ROLES} unauthenticatedPath="/error" unauthorizedPath="/error">
+            <ExamInstructions />
+          </ProtectedRoute>
+        }
       />
       <Route
         path="/student/exams/:id/take"
-        element={<ProtectedRoute allowedRoles={['exam_operator']}><TakeExam /></ProtectedRoute>}
+        element={
+          <ProtectedRoute allowedRoles={ADMIN_ROLES} unauthenticatedPath="/error" unauthorizedPath="/error">
+            <TakeExam />
+          </ProtectedRoute>
+        }
       />
       <Route
         path="student/completed/exam"
-        element={<ProtectedRoute allowedRoles={['exam_operator']}><ExamCompleted /></ProtectedRoute>}
+        element={
+          <ProtectedRoute allowedRoles={ADMIN_ROLES} unauthenticatedPath="/error" unauthorizedPath="/error">
+            <ExamCompleted />
+          </ProtectedRoute>
+        }
       />
       <Route
         path="/student/results"
         element={<ProtectedRoute allowedRoles={['student']}><MyResults /></ProtectedRoute>}
       />
       <Route path="/student/waiting" element={<ProtectedRoute allowedRoles={['student']}><ExamWaiting /></ProtectedRoute>} />
-      <Route path="/Admin/exams/Login" element={<ExamLogin />} />
       
       {/* Admin dashboard */}
       <Route
         path="/dashboard"
-        element={<ProtectedRoute allowedRoles={ADMIN_ROLES}><DashboardLayout /></ProtectedRoute>}
+        element={
+          <ProtectedRoute
+            allowedRoles={ADMIN_ROLES}
+            unauthenticatedPath="/error"
+            unauthorizedPath="/error"
+          >
+            <DashboardLayout />
+          </ProtectedRoute>
+        }
       >
         <Route index element={<Overview />} />
         <Route path="students" element={<Students />} />

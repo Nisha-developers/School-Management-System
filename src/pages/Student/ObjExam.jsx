@@ -7,6 +7,7 @@ import { apiError } from '../../api/axios';
 import { useExamModeStore } from '../../store/useExamModeStore';
 import { loadExamMode } from '../../utils/examMode';
 import Button from '../../components/common/Button';
+import { QuestionSkeleton } from '../../components/common/Spinner';
 import {
   Clock, User, Send, AlertTriangle, CheckCircle2, Menu, X, BookOpen, ChevronLeft, ChevronRight,
 } from 'lucide-react';
@@ -198,7 +199,7 @@ export default function ObjExam() {
       </div>
     );
   }
-  if (!exam) return <div className="p-6 text-sm text-gray-500">Loading exam...</div>;
+  if (!exam) return <div className="min-h-screen bg-gray-50 p-4 flex justify-center"><div className="w-full max-w-4xl"><QuestionSkeleton /></div></div>;
 
   const selectAnswer = async (opt) => {
     setAnswer(question.id, opt);

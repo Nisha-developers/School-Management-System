@@ -3,7 +3,9 @@ import { useNavigate, Link } from 'react-router-dom';
 import { adminLogin } from '../api/auth.api';
 import { apiError } from '../api/axios';
 import { useAuthStore } from '../store/useAuthStore';
+import { useExamModeStore } from '../store/useExamModeStore';
 import Button from '../components/common/Button';
+import { Spinner } from '../components/common/Spinner';
 import { 
   Mail, 
   Lock, 
@@ -12,7 +14,6 @@ import {
   AlertCircle, 
   ShieldCheck,
   ArrowRight,
-  Loader2
 } from 'lucide-react';
 
 export default function Login() {
@@ -29,6 +30,7 @@ export default function Login() {
     setIsSubmitting(true);
     try {
       const { data } = await adminLogin(form);
+      useExamModeStore.getState().clear();
       login(data.accessToken, data.user);
       navigate('/dashboard');
     } catch (err) {
@@ -134,7 +136,7 @@ export default function Login() {
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Spinner size="sm" />
                     Signing in...
                   </>
                 ) : (

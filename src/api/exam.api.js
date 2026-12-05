@@ -28,9 +28,9 @@ export const releaseStudents = (attemptIds) => api.post('/exams/control/release'
 
 // ---- Student ----
 export const getExamMode = () => api.get('/exams/mode');
-// Operator requests: use the normal login token.
-export const availableExams = () =>
-  api.get('/exams/room/available');
+// Exam operator verifies the entered student ID and sees that student's exams.
+export const availableExams = (data) =>
+  api.post('/exams/room/available', data);
 export const restoreAttempt = () =>
   api.post('/exams/attempts/restore');
 
@@ -54,8 +54,8 @@ export const OpenExam = (data) =>
   api.post('/exams/room/open', data);
 
 // Exam-session request: use the exam operator's temporary exam token.
-export const startAttempt = (examId, data) =>
-  api.post(`/exams/${examId}/start`, data, { authContext: 'examSession' });
+export const startAttempt = (examId) =>
+  api.post(`/exams/${examId}/start`, {}, { authContext: 'examSession' });
 
 // Candidate requests: use the student's attempt token.
 export const getExam = (examId) =>

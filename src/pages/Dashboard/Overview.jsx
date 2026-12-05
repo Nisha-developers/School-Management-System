@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { getOverview } from '../../api/dashboard.api';
 import { apiError } from '../../api/axios';
 import { activityStyle } from '../../utils/activityStyle';
+import { SkeletonPage } from '../../components/common/Spinner';
 import { 
   Users, 
   FileText, 
@@ -66,7 +67,7 @@ export default function Overview() {
   }, []);
 
   if (error) return <div className="p-6 text-sm text-red-600">{error}</div>;
-  if (!data) return <div className="p-6 text-sm text-gray-500">Loading overview…</div>;
+  if (!data) return <SkeletonPage />;
 
   const k = data.kpis;
   const pct = (n) => (n === null || n === undefined ? '—' : `${n}%`);

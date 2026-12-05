@@ -7,7 +7,8 @@ import { useExamModeStore } from '../../store/useExamModeStore';
 import { loadExamMode } from '../../utils/examMode';
 import Button from '../../components/common/Button';
 import DOMPurify from 'dompurify';
-import { Clock, User, Send, AlertTriangle, CheckCircle2, BookOpen, Loader2 } from 'lucide-react';
+import { QuestionSkeleton, Spinner } from '../../components/common/Spinner';
+import { Clock, User, Send, AlertTriangle, CheckCircle2, BookOpen } from 'lucide-react';
 
 export default function TheoryExam() {
   const { id } = useParams();
@@ -205,7 +206,7 @@ useEffect(() => {
       </div>
     );
   }
-  if (!exam) return <div className="p-6 text-sm text-gray-500">Loading exam...</div>;
+  if (!exam) return <div className="min-h-screen bg-gray-50 p-4 flex justify-center"><div className="w-full max-w-4xl"><QuestionSkeleton /></div></div>;
 
   const studentName = activeAttempt?.studentName || '';
   const studentId = activeAttempt?.studentId || '';
@@ -385,7 +386,7 @@ useEffect(() => {
                   disabled={isSubmitting}
                   className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-50"
                 >
-                  {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                  {isSubmitting ? <Spinner size="sm" /> : <CheckCircle2 className="w-4 h-4" />}
                   {isSubmitting ? 'Submitting…' : 'Submit Now'}
                 </button>
               </div>

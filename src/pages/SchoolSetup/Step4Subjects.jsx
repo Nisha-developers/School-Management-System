@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSchoolStore } from '../../store/useSchoolStore';
+import { Spinner } from '../../components/common/Spinner';
 import { setupSchool as setupSchoolApi, buildSetupPayload } from '../../api/school.api';
 import { apiError } from '../../api/axios';
 import Button from '../../components/common/Button';
@@ -399,7 +400,7 @@ export default function Step4Subjects() {
         {renderGroups('Optional Subjects', optionalList, 'optionalSubject', 'optional')}
 
         <Button className="w-full" onClick={finishSetup} disabled={saving}>
-          {saving ? 'Setting up...' : 'Finish Setup'}
+          {saving ? <span className="inline-flex items-center gap-2"><Spinner size="sm" />Setting up…</span> : 'Finish Setup'}
         </Button>
       </div>
     </div>

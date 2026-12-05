@@ -6,12 +6,12 @@ import {
   EyeOff, 
   AlertCircle, 
   CheckCircle2, 
-  Loader2, 
   ShieldCheck,
   ArrowRight,
   ArrowLeft
 } from 'lucide-react';
 import Button from '../components/common/Button';
+import { Spinner } from '../components/common/Spinner';
 import { resetPassword } from '../api/auth.api';
 
 export default function ResetPassword() {
@@ -198,7 +198,7 @@ export default function ResetPassword() {
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Spinner size="sm" />
                     Resetting...
                   </>
                 ) : (

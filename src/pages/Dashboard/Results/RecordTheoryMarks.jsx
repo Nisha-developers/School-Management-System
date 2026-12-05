@@ -3,6 +3,7 @@ import { listExams } from '../../../api/exam.api';
 import { theorySheet, recordTheoryMarks } from '../../../api/result.api';
 import { apiError } from '../../../api/axios';
 import Button from '../../../components/common/Button';
+import { Spinner } from '../../../components/common/Spinner';
 import { useAuthStore } from '../../../store/useAuthStore';
 
 // Teachers record the final score for each student who has submitted the theory exam.
@@ -13,6 +14,8 @@ export default function RecordTheoryMarks() {
   const [drafts, setDrafts] = useState({});       // studentUid -> { score, remarks }
   const [msg, setMsg] = useState({ type: '', text: '' });
   const [savingId, setSavingId] = useState(null);
+  const [isLoadingExams, setIsLoadingExams] = useState(true);
+  const [isLoadingSheet, setIsLoadingSheet] = useState(false);
   const scoreLimit = Number(
     sheet?.exam?.percentageMark ?? exams.find((exam) => exam.id === examId)?.percentageMark
   );
@@ -26,18 +29,22 @@ export default function RecordTheoryMarks() {
   useEffect(() => {
     listExams({ type: 'THEORY' })
       .then(({ data }) => setExams(data.exams))
-      .catch((err) => setMsg({ type: 'error', text: apiError(err, 'Could not load theory exams.') }));
+      .catch((err) => setMsg({ type: 'error', text: apiError(err, 'Could not load theory exams.') }))
+      .finally(() => setIsLoadingExams(false));
   }, []);
 
   const loadSheet = async (id) => {
     setSheet(null); setMsg({ type: '', text: '' });
     if (!id) return;
+    setIsLoadingSheet(true);
     try {
       const { data } = await theorySheet(id);
       setSheet(data);
       setDrafts(Object.fromEntries(data.students.map((s) => [s.id, { score: s.score ?? '', remarks: s.remarks }])));
     } catch (err) {
       setMsg({ type: 'error', text: apiError(err) });
+    } finally {
+      setIsLoadingSheet(false);
     }
   };
 
@@ -76,20 +83,26 @@ export default function RecordTheoryMarks() {
         <p className="text-sm text-gray-500 mt-1">Students write their answers in a booklet and submit the exam online. Mark the booklet, then enter each submitted student's final score up to the exam percentage mark.</p>
       </div>
 
-      <select
+      {isLoadingExams ? (
+        <div className="flex items-center gap-2 text-sm text-gray-500" role="status"><Spinner size="sm" />Loading theory exams…</div>
+      ) : exams.length === 0 && !msg.text ? (
+        <p className="text-sm text-gray-500">No theory exams are available yet.</p>
+      ) : <select
         className="border rounded-md px-3 py-2 text-sm w-full max-w-md"
         value={examId}
         onChange={(e) => { setExamId(e.target.value); loadSheet(e.target.value); }}
       >
         <option value="">Select a theory exam…</option>
         {exams.map((e) => <option key={e.id} value={e.id}>{e.title} — {e.subject} ({e.class})</option>)}
-      </select>
+      </select>}
 
       {msg.text && (
         <div className={`text-sm rounded-lg px-4 py-2.5 border ${msg.type === 'error' ? 'bg-red-50 border-red-100 text-red-700' : 'bg-emerald-50 border-emerald-100 text-emerald-700'}`}>{msg.text}</div>
       )}
 
-      {sheet && (
+      {isLoadingSheet ? (
+        <div className="flex items-center gap-2 text-sm text-gray-500" role="status"><Spinner size="sm" />Loading exam submissions…</div>
+      ) : sheet && (
         <div className="bg-white rounded-lg shadow overflow-hidden">
           <div className="px-5 py-3 border-b text-sm text-gray-600">
             {sheet.exam.title} · maximum score <b>{hasScoreLimit ? scoreLimit : 'unavailable'}</b>
@@ -127,7 +140,7 @@ export default function RecordTheoryMarks() {
   }}
   disabled={savingId === s.id || !(s?.status === 'Done') || !hasScoreLimit}
 >
-  {savingId === s.id ? 'Saving…' : s.score !== null ? 'Update' : 'Save'}
+  {savingId === s.id ? <><Spinner size="sm" />Saving…</> : s.score !== null ? 'Update' : 'Save'}
 </Button>
                 </div>
               </div>

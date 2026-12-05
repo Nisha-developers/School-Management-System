@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { listExams, setExamOpen, deleteExam } from '../../../api/exam.api';
 import { apiError } from '../../../api/axios';
+import { Spinner } from '../../../components/common/Spinner';
 import { useSchoolStore } from '../../../store/useSchoolStore';
 import { formatSubjectArmsForClass } from '../../../utils/subjectAssignments';
 import Table from '../../../components/common/Table';
@@ -36,6 +37,8 @@ const getExamClassId = (exam) => exam.classId ?? (typeof exam.class === 'object'
 export default function TheoryExam() {
   const { classArms, subjects, optionalSubjects, loadSchool } = useSchoolStore();
   const [exams, setExams] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasLoadedExams, setHasLoadedExams] = useState(false);
   const [pageError, setPageError] = useState('');
   const [activeTab, setActiveTab] = useState('config');
   const [disableQuestion, setDisableQuestion] = useState(false);
@@ -50,12 +53,16 @@ export default function TheoryExam() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const loadExams = useCallback(async () => {
+    setIsLoading(true);
     try {
       const { data } = await listExams({ type: 'THEORY' });
       setExams(data.exams);
+      setHasLoadedExams(true);
       setPageError('');
     } catch (err) {
       setPageError(apiError(err, 'Could not load exams.'));
+    } finally {
+      setIsLoading(false);
     }
   }, []);
 
@@ -265,7 +272,12 @@ export default function TheoryExam() {
           </div>
 
           {/* --- LIST VIEW (Tiles) --- */}
-          {filteredExams.length > 0 ? (
+          {isLoading ? (
+            <div className="flex items-center justify-center gap-2 py-12 text-sm text-gray-500" role="status">
+              <Spinner />
+              Loading exams…
+            </div>
+          ) : filteredExams.length > 0 ? (
             <div className="p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredExams.map((exam) => (
                 <div 
@@ -315,7 +327,7 @@ export default function TheoryExam() {
                 </div>
               ))}
             </div>
-          ) : (
+          ) : !hasLoadedExams ? null : (
             /* --- EMPTY STATE --- */
             <div className="py-16 flex flex-col items-center justify-center text-center px-4">
               <div className="w-12 h-12 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center mb-4">

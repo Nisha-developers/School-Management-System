@@ -64,7 +64,7 @@ export default function ExamCompleted({
   window.history.pushState(null, '', window.location.href);
 
   const handlePopState = () => {
-    navigate('/admin/exams/Login', { replace: true });
+    navigate('/students', { replace: true });
   };
 
   window.addEventListener('popstate', handlePopState);

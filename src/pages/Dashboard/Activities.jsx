@@ -3,6 +3,7 @@ import { MoreHorizontal, ChevronDown } from 'lucide-react';
 import { listActivities } from '../../api/dashboard.api';
 import { apiError } from '../../api/axios';
 import { activityStyle } from '../../utils/activityStyle';
+import { Spinner } from '../../components/common/Spinner';
 
 const PAGE = 30;
 
@@ -72,7 +73,14 @@ const Activities = () => {
         {/* Timeline Content */}
         <div className="p-6">
           {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
-          {!isLoading && !error && activities.length === 0 && <p className="text-sm text-gray-400">No activity yet.</p>}
+          {isLoading && activities.length === 0 ? (
+            <div className="flex items-center justify-center gap-2 py-8 text-sm text-gray-500" role="status">
+              <Spinner size="sm" />
+              Loading activity…
+            </div>
+          ) : !isLoading && !error && activities.length === 0 ? (
+            <p className="text-sm text-gray-400">No activity yet.</p>
+          ) : null}
           <div className="space-y-8">
             {Object.entries(groupedActivities).map(([date, items]) => (
               <div key={date}>
@@ -140,8 +148,8 @@ const Activities = () => {
           >
             {isLoading ? (
               <>
-                <div className="w-4 h-4 border-2 border-blue-600/30 border-t-blue-600 rounded-full animate-spin"></div>
-                Loading...
+                <Spinner size="sm" />
+                Loading…
               </>
             ) : (
               <>

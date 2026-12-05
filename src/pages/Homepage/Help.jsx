@@ -1037,7 +1037,7 @@ OPEN EXAMINATION
 Super Admin opens the examination
         ↓
 STUDENT EXAMINATION
-Instructions → enter Student ID → take examination → submit
+Exam operator signs in → enter Student ID → select an active exam → read instructions → start → submit
         ↓
 RESULT PROCESSING
 OBJ: automatic marking

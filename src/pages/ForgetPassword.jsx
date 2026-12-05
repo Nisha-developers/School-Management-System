@@ -5,11 +5,11 @@ import {
   ArrowLeft, 
   AlertCircle, 
   CheckCircle2, 
-  Loader2, 
   KeyRound,
   ArrowRight
 } from 'lucide-react';
 import Button from '../components/common/Button';
+import { Spinner } from '../components/common/Spinner';
 import { forgetPassword } from '../api/auth.api';
 
 export default function ForgotPassword() {
@@ -128,7 +128,7 @@ export default function ForgotPassword() {
                   >
                     {isSubmitting ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <Spinner size="sm" />
                         Sending...
                       </>
                     ) : (

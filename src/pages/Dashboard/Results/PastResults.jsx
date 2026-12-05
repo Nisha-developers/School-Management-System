@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { listStudents } from '../../../api/student.api';
 import { pastResults } from '../../../api/result.api';
 import { apiError } from '../../../api/axios';
+import { Spinner } from '../../../components/common/Spinner';
 import { 
   Search, 
   ChevronDown, 
@@ -25,6 +26,8 @@ const PastResults = () => {
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [students, setStudents] = useState([]);
   const [studentSessions, setStudentSessions] = useState([]);
+  const [isLoadingStudents, setIsLoadingStudents] = useState(true);
+  const [isLoadingResults, setIsLoadingResults] = useState(false);
   const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
@@ -32,7 +35,8 @@ const PastResults = () => {
       .then(({ data }) => setStudents(data.students.map((st) => ({
         uid: st.id, id: st.studentId, name: `${st.firstName} ${st.lastName}`, class: st.class, arm: st.arm, gender: st.gender,
       }))))
-      .catch((err) => setLoadError(apiError(err, 'Could not load students.')));
+      .catch((err) => setLoadError(apiError(err, 'Could not load students.')))
+      .finally(() => setIsLoadingStudents(false));
   }, []);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterClass, setFilterClass] = useState('');
@@ -70,12 +74,15 @@ const PastResults = () => {
     setStudentSessions([]);
     setExpandedTerm(null);
     setLoadError('');
+    setIsLoadingResults(true);
     try {
       const { data } = await pastResults(student.uid);
       setStudentSessions(data.sessions);
       setExpandedSession(data.sessions[0]?.session || null);
     } catch (err) {
       setLoadError(apiError(err, 'Could not load past results.'));
+    } finally {
+      setIsLoadingResults(false);
     }
   };
 
@@ -184,7 +191,12 @@ const PastResults = () => {
             </div>
           </div>
 
-          {filteredStudents.length > 0 ? (
+          {isLoadingStudents ? (
+            <div className="flex items-center justify-center gap-2 py-12 text-sm text-gray-500" role="status">
+              <Spinner />
+              Loading students…
+            </div>
+          ) : filteredStudents.length > 0 ? (
             <div className="p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredStudents.map((student) => (
                 <div
@@ -224,7 +236,7 @@ const PastResults = () => {
                 </div>
               ))}
             </div>
-          ) : (
+          ) : loadError ? null : (
             <div className="py-16 flex flex-col items-center justify-center text-center px-4">
               <div className="w-12 h-12 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center mb-4">
                 <Search className="w-5 h-5 text-gray-400" />
@@ -308,7 +320,12 @@ const PastResults = () => {
       </div>
 
       {/* Sessions Accordion */}
-      {studentSessions.length > 0 ? (
+      {isLoadingResults ? (
+        <div className="flex items-center justify-center gap-2 py-12 text-sm text-gray-500" role="status">
+          <Spinner />
+          Loading past results…
+        </div>
+      ) : studentSessions.length > 0 ? (
         <div className="space-y-4">
           {studentSessions.map((session) => {
             const isSessionExpanded = expandedSession === session.session;
@@ -430,6 +447,8 @@ const PastResults = () => {
             );
           })}
         </div>
+      ) : loadError ? (
+        <div className="text-sm text-red-700 bg-red-50 border border-red-100 rounded-lg px-4 py-3">{loadError}</div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-16 flex flex-col items-center justify-center text-center">
           <div className="w-12 h-12 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center mb-4">

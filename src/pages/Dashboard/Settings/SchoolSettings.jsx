@@ -9,6 +9,7 @@ import {
   deleteSchool, setAcademicTerm, getAcademicTerms,
 } from '../../../api/school.api';
 import { apiError } from '../../../api/axios';
+import { SkeletonPage, Spinner } from '../../../components/common/Spinner';
 import { formatSubjectClassArms } from '../../../utils/subjectAssignments';
 import { 
   Building2, 
@@ -35,6 +36,7 @@ const Settings = () => {
   const user = useAuthStore((st) => st.user);
   const store = useSchoolStore();
   const [notice, setNotice] = useState({ type: '', text: '' });
+  const [isLoadingSchool, setIsLoadingSchool] = useState(true);
   const [schoolInfo, setSchoolInfo] = useState({ name: '', email: '', phone: '', address: '', motto: '', logo: null });
   const [termForm, setTermForm] = useState({ session: '', term: 'First Term' });
 
@@ -53,7 +55,8 @@ const Settings = () => {
         });
         setTermForm({ session: d.term.session, term: d.term.term });
       })
-      .catch((err) => setNotice({ type: 'error', text: apiError(err, 'Could not load school settings.') }));
+      .catch((err) => setNotice({ type: 'error', text: apiError(err, 'Could not load school settings.') }))
+      .finally(() => setIsLoadingSchool(false));
   }, [reload]);
 
   // derived lists the tabs render
@@ -120,6 +123,10 @@ const Settings = () => {
     reader.onload = () => setSchoolInfo((prev) => ({ ...prev, logo: reader.result }));
     reader.readAsDataURL(file);
   };
+
+  if (isLoadingSchool) {
+    return <SkeletonPage />;
+  }
 
   const handleTermSave = async () => {
     try {
@@ -230,8 +237,8 @@ const Settings = () => {
         >
           {isSaving ? (
             <>
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-              Saving...
+              <Spinner size="sm" className="border-white/30 border-t-white" />
+              Saving…
             </>
           ) : (
             <>
@@ -828,7 +835,7 @@ const SimpleFormModal = ({ title, fields, initialData, onClose, onSave }) => {
               disabled={saving}
               className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-60"
             >
-              {saving ? 'Saving...' : 'Save'}
+              {saving ? <span className="inline-flex items-center gap-2"><Spinner size="sm" />Saving…</span> : 'Save'}
             </button>
           </div>
         </form>

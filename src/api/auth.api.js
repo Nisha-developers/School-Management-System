@@ -2,7 +2,6 @@ import api, { bareApi } from './axios';
 
 export const adminSignup = (data) => api.post('/auth/admin/signup', data);
 export const adminLogin = (data) => api.post('/auth/admin/login', data);
-export const examAdminLogin = (data) => api.post('/auth/exam-login', data);
 export const studentLogin = (data) => api.post('/auth/student/login', data);
 export const changeStudentPassword = (data) => api.post('/auth/student/change-password', data);
 export const getMe = () => api.get('/auth/me');

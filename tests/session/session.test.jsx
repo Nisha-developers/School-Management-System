@@ -16,6 +16,7 @@ import Classes from '../../src/pages/Dashboard/Session/Classes';
 import Graduates from '../../src/pages/Dashboard/Session/Graduates';
 import NewIds from '../../src/pages/Dashboard/Session/NewIds';
 import Session from '../../src/pages/Dashboard/Session/Session';
+import Table from '../../src/components/common/Table';
 
 const ok = (data) => Promise.resolve({ data });
 const classRow = (o) => ({ id: 'c1', name: 'SS1', order: 1, students: 3, nextClass: 'SS2', graduating: false, thirdTermNotApplicable: false, mode: null, releaseOk: true, requiredTerm: 'Third Term', promote: 2, repeat: 1, graduate: 0, pending: 0, ...o });
@@ -27,6 +28,20 @@ const status = (o = {}) => ({
 });
 
 beforeEach(() => vi.clearAllMocks());
+
+describe('Shared table loading', () => {
+  it('keeps the empty state hidden until the initial records load', () => {
+    const columns = [{ key: 'name', label: 'Name' }];
+    const { rerender } = render(<Table columns={columns} rows={[]} isLoading />);
+
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(screen.queryByText('No records yet.')).toBeNull();
+
+    rerender(<Table columns={columns} rows={[]} isLoading={false} />);
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByText('No records yet.')).toBeTruthy();
+  });
+});
 
 describe('Start New Session', () => {
   it('shows every item ticked and the totals when ready', async () => {

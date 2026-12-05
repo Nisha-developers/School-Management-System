@@ -8,6 +8,7 @@ import {
 } from '../../../api/exam.api';
 import { apiError } from '../../../api/axios';
 import Button from '../../../components/common/Button';
+import { Spinner } from '../../../components/common/Spinner';
 import { ToggleLeft, ToggleRight } from 'lucide-react';
 
 const emptyManual = { text: '', A: '', B: '', C: '', D: '', correctOption: '' };
@@ -48,6 +49,7 @@ export default function QuestionImport({ exam: examProp, onChanged }) {
   const [manualIsTF, setManualIsTF] = useState(false);
   const [activePassageUid, setActivePassageUid] = useState('');
   const [busy, setBusy] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [msg, setMsg] = useState({ type: '', text: '' });
 
   const theoryExam = examId?.startsWith('theory-');
@@ -57,6 +59,7 @@ export default function QuestionImport({ exam: examProp, onChanged }) {
 
   const refresh = useCallback(async () => {
     if (!examId) return;
+    setIsLoading(true);
     try {
       const [{ data: q }, { data: e }] = await Promise.all([listQuestions(examId), getExamAdmin(examId)]);
       setQuestions(q.questions);
@@ -64,6 +67,8 @@ export default function QuestionImport({ exam: examProp, onChanged }) {
       setPassages(e.exam?.passages || []);
     } catch (err) {
       setMsg({ type: 'error', text: apiError(err, 'Could not load this exam.') });
+    } finally {
+      setIsLoading(false);
     }
   }, [examId]);
 
@@ -78,6 +83,9 @@ export default function QuestionImport({ exam: examProp, onChanged }) {
 
   if (!examId) {
     return <p className="text-sm text-gray-500">Pick an exam from the list and click "Set Examination" to manage its questions.</p>;
+  }
+  if (isLoading) {
+    return <div className="flex items-center justify-center gap-2 py-12 text-sm text-gray-500" role="status"><Spinner />Loading exam questions…</div>;
   }
 
   const total = theoryExam ? null : exam?.totalQuestions ?? 0;
@@ -202,7 +210,7 @@ export default function QuestionImport({ exam: examProp, onChanged }) {
       <div>
         <h1 className="text-2xl font-semibold mb-1">Manage Questions</h1>
         <p className="text-sm text-gray-500">
-          {exam ? `${exam.title} · ${exam.subject} · ${exam.class}` : 'Loading…'}
+          {exam ? `${exam.title} · ${exam.subject} · ${exam.class}` : msg.text || 'Exam details unavailable'}
           {exam && (theoryExam ? <> — <b>{questions.length}</b> questions added</> : <> — <b>{questions.length}</b> of <b>{total}</b> questions added</>)}
         </p>
         {locked && <p className="text-xs text-amber-600 mt-1">Students have started this exam, so its questions are locked.</p>}
@@ -297,7 +305,7 @@ export default function QuestionImport({ exam: examProp, onChanged }) {
         <div className="flex gap-3 items-center flex-wrap">
           <input type="file" accept=".pdf,.docx" disabled={locked || !hasQuestionCapacity} onChange={(e) => setFile(e.target.files[0])} />
           <Button variant="outline" onClick={handleUpload} disabled={busy || locked || !hasQuestionCapacity}>
-            {busy && !preview.length ? 'Reading…' : 'Extract Questions'}
+            {busy && !preview.length ? <span className="inline-flex items-center gap-2"><Spinner size="sm" />Reading…</span> : 'Extract Questions'}
           </Button>
         </div>
         {preview.length > 0 && (

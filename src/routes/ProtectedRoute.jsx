@@ -1,28 +1,29 @@
 import { useEffect } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store/useAuthStore';
 import { useExamModeStore } from '../store/useExamModeStore';
 import { restoreSession } from '../utils/session';
 import { loadExamMode, lockedRedirect } from '../utils/examMode';
+import { BrandedLoader } from '../components/common/Spinner';
 
 const Loading = () => (
-  <div className="min-h-screen flex items-center justify-center text-sm text-gray-500">Loading…</div>
+  <BrandedLoader message="Restoring your session…" appName="CBT" />
 );
 
 // Wrap any route that needs a logged-in admin or student.
 // allowedRoles e.g. ['admin', 'super_admin'] or ['student'].
-export default function ProtectedRoute({ children, allowedRoles, StudentStrict}) {
-  const navigate = useNavigate();
+export default function ProtectedRoute({
+  children,
+  allowedRoles,
+  unauthenticatedPath,
+  unauthorizedPath,
+}) {
   const { user, status } = useAuthStore();
-  const { mode, loaded } = useExamModeStore();
+  const { mode, loaded, examKioskActive } = useExamModeStore();
   const { pathname } = useLocation();
-  const loginPath = allowedRoles?.includes('exam_operator')
-    ? '/Admin/exams/Login'
-    : allowedRoles?.includes('student')
-      ? '/student/login'
-      : '/login';
+  const loginPath = allowedRoles?.includes('student') ? '/student/login' : '/login';
   const isStudent = user?.role === 'student';
-  const studentMode = localStorage.getItem('InExam');
+  const isDashboardPath = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
   // First visit / page reload: try to restore the session from the refresh cookie.
   useEffect(() => {
     if (status === 'idle') restoreSession();
@@ -32,17 +33,16 @@ export default function ProtectedRoute({ children, allowedRoles, StudentStrict})
     if (status === 'authenticated' && isStudent && !loaded) loadExamMode();
   }, [status, isStudent, loaded]);
 
-  useEffect(() => {
-    if (studentMode && StudentStrict) {
-      localStorage.removeItem('InExam');
-      navigate('/Admin/exams/Login', { replace: true });
-    }
-  }, [studentMode, StudentStrict, navigate]);
-
   if (status === 'idle' || status === 'checking') return <Loading />;
-  if (status !== 'authenticated' || !user) return <Navigate to={loginPath} replace />;
-  if (allowedRoles && !allowedRoles.includes(user.role)) return <Navigate to={loginPath} replace />;
-  if (studentMode && StudentStrict) return <Loading />;
+  if (status !== 'authenticated' || !user) {
+    return <Navigate to={unauthenticatedPath || loginPath} replace />;
+  }
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to={unauthorizedPath || loginPath} replace />;
+  }
+  if (isDashboardPath && examKioskActive) {
+    return <Navigate to="/error" replace />;
+  }
 
   if (isStudent) {
     if (!loaded) return <Loading />;

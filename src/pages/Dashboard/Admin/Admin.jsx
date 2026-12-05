@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { listAdmins, createAdmin, updateAdmin, deleteAdmin } from '../../../api/auth.api';
 import { apiError } from '../../../api/axios';
+import { Spinner } from '../../../components/common/Spinner';
 import { 
   Search, 
   ChevronDown, 
@@ -22,15 +23,19 @@ import {
 const Admin = () => {
   // --- STATE ---
   const [admins, setAdmins] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [pageError, setPageError] = useState('');
 
   const loadAdmins = useCallback(async () => {
+    setIsLoading(true);
     try {
       const { data } = await listAdmins();
       setAdmins(data.admins);
       setPageError('');
     } catch (err) {
       setPageError(apiError(err, 'Could not load admins.'));
+    } finally {
+      setIsLoading(false);
     }
   }, []);
   useEffect(() => { loadAdmins(); }, [loadAdmins]);
@@ -237,7 +242,12 @@ const Admin = () => {
 
         {/* Table */}
         <div className="overflow-x-auto">
-          {filteredAdmins.length > 0 ? (
+          {isLoading ? (
+            <div className="flex items-center justify-center gap-2 py-12 text-sm text-gray-500" role="status">
+              <Spinner />
+              Loading administrators…
+            </div>
+          ) : filteredAdmins.length > 0 ? (
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-gray-50/50 border-b border-gray-200">
@@ -324,7 +334,7 @@ const Admin = () => {
                 })}
               </tbody>
             </table>
-          ) : (
+          ) : pageError ? null : (
             /* Empty State */
             <div className="py-16 flex flex-col items-center justify-center text-center px-4">
               <div className="w-12 h-12 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center mb-4">
@@ -651,7 +661,7 @@ const AdminFormModal = ({ mode, initialData, onClose, onSave }) => {
             disabled={saving}
             className="flex-1 px-4 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-60"
           >
-            {saving ? 'Saving...' : mode === 'create' ? 'Create Admin' : 'Save Changes'}
+            {saving ? <span className="inline-flex items-center gap-2"><Spinner size="sm" />Saving…</span> : mode === 'create' ? 'Create Admin' : 'Save Changes'}
           </button>
         </div>
 

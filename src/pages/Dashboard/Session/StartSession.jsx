@@ -3,6 +3,7 @@ import { getSessionStatus, startNewSession, saveShuffle, removeShuffle } from '.
 import { apiError } from '../../../api/axios';
 import Modal from '../../../components/common/Modal';
 import Button from '../../../components/common/Button';
+import { Spinner } from '../../../components/common/Spinner';
 import ArmShuffle from './ArmShuffle';
 import { CheckCircle2, XCircle } from 'lucide-react';
 
@@ -80,7 +81,7 @@ export default function StartSession({ goTo }) {
   };
 
   if (error) return <p className="text-sm text-red-600 bg-red-50 rounded-md px-3 py-2">{error}</p>;
-  if (!status) return <p className="text-sm text-gray-500">Loading...</p>;
+  if (!status) return <div className="flex items-center gap-2 text-sm text-gray-500" role="status"><Spinner size="sm" />Loading session checklist…</div>;
 
   const blockerFor = (codes) => status.blockers.filter((b) => codes.includes(b.code));
 
@@ -206,7 +207,7 @@ export default function StartSession({ goTo }) {
         />
         <div className="flex justify-end gap-2">
           <Button variant="outline" disabled={busy} onClick={() => setOpen(false)}>Cancel</Button>
-          <Button variant="danger" disabled={busy || word !== 'PROMOTE'} onClick={start}>{busy ? 'Working...' : 'Start now'}</Button>
+          <Button variant="danger" disabled={busy || word !== 'PROMOTE'} onClick={start}>{busy ? <span className="inline-flex items-center gap-2"><Spinner size="sm" />Working…</span> : 'Start now'}</Button>
         </div>
       </Modal>
     </div>

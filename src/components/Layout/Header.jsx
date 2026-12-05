@@ -1,5 +1,6 @@
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useExamModeStore } from '../../store/useExamModeStore';
 import { signOut } from '../../utils/session';
 import { Menu, Bell, ChevronDown } from 'lucide-react';
 
@@ -41,7 +42,7 @@ export default function Header({ openNav }) {
       <div className="flex items-center gap-3 lg:gap-5">
         
         {/* Notification Bell */}
-        <Link to='/admin/exams/Login'>
+        <Link to='/students' onClick={() => useExamModeStore.getState().setExamKioskActive(true)}>
         <button 
           className="relative p-2 text-gray-400 hover:text-gray-600 text-sm hover:bg-gray-50 rounded-lg transition-colors"
           aria-label="Notifications"

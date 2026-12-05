@@ -4,6 +4,7 @@ import {
 } from '../../../api/promotion.api';
 import { apiError } from '../../../api/axios';
 import Button from '../../../components/common/Button';
+import { Spinner } from '../../../components/common/Spinner';
 import { ArrowUp, ArrowDown } from 'lucide-react';
 
 const MODES = [
@@ -68,7 +69,9 @@ export default function Classes() {
     }
   };
 
-  if (!items) return <p className="text-sm text-gray-500">{notice.text || 'Loading...'}</p>;
+  if (!items) return notice.text
+    ? <p className="text-sm text-red-700 bg-red-50 rounded-md px-3 py-2">{notice.text}</p>
+    : <div className="flex items-center gap-2 text-sm text-gray-500" role="status"><Spinner size="sm" />Loading classes…</div>;
 
   return (
     <div className="space-y-4">
@@ -113,7 +116,7 @@ export default function Classes() {
       </div>
 
       <div className="flex items-center gap-3">
-        <Button disabled={!dirty || busy} onClick={saveOrder}>{busy ? 'Saving...' : 'Save order'}</Button>
+        <Button disabled={!dirty || busy} onClick={saveOrder}>{busy ? <span className="inline-flex items-center gap-2"><Spinner size="sm" />Saving…</span> : 'Save order'}</Button>
         {dirty && <span className="text-xs text-amber-600">Unsaved changes</span>}
       </div>
       <p className="text-xs text-gray-500">

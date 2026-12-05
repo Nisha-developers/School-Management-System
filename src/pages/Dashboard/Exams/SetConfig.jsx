@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useSchoolStore } from '../../../store/useSchoolStore';
 import { createExam, listExams } from '../../../api/exam.api';
 import { apiError } from '../../../api/axios';
+import { Spinner } from '../../../components/common/Spinner';
 import { subjectIsOfferedInClass } from '../../../utils/subjectAssignments';
 import { 
   FileText, 
@@ -297,7 +298,7 @@ const SetConfig = ({ type = 'obj', saveConfig, onClose }) => {
                   {matchingCounterpart && Number.isFinite(counterpartPercentage) && (
                     <> Matching {isObj ? 'theory' : 'OBJ'} mark: {counterpartPercentage}%. This mark must be {100 - counterpartPercentage}%.</>
                   )}
-                  {isLoadingCounterparts && ' Loading matching exam configurations…'}
+                  {isLoadingCounterparts && <span className="inline-flex items-center gap-2"><Spinner size="sm" />Loading matching exam configurations…</span>}
                   {counterpartError && <span className="text-red-600"> {counterpartError}</span>}
                 </p>
                 {percentagesDoNotTotal100 && (
@@ -508,8 +509,8 @@ const SetConfig = ({ type = 'obj', saveConfig, onClose }) => {
           >
             {isSaving ? (
               <>
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                Saving...
+                <Spinner size="sm" className="border-white/30 border-t-white" />
+                Saving…
               </>
             ) : (
               <>

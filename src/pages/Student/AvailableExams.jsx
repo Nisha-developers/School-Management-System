@@ -1,25 +1,35 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { availableExams, OpenExam } from '../../api/exam.api';
 import { apiError } from '../../api/axios';
 import Button from '../../components/common/Button';
-import { BookOpen, Loader2, Play, GraduationCap } from 'lucide-react';
+import { Spinner } from '../../components/common/Spinner';
+import { BookOpen, CalendarDays, Clock, Play } from 'lucide-react';
 import { useExamModeStore } from '../../store/useExamModeStore';
 
 export default function AvailableExams() {
   const navigate = useNavigate();
+  const examStudentId = useExamModeStore((state) => state.examStudentId);
+  const examStudentName = useExamModeStore((state) => state.examStudentName);
   const [exams, setExams] = useState([]);
-  const [selectedClass, setSelectedClass] = useState('');
-  const [selectedSubject, setSelectedSubject] = useState('');
-  const [selectedType, setSelectedType] = useState('');
+  const [student, setStudent] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [openingExamId, setOpeningExamId] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
+    if (!examStudentId) {
+      navigate('/students', { replace: true });
+      return undefined;
+    }
+
     let active = true;
-    availableExams()
+    availableExams({ studentId: examStudentId })
       .then(({ data }) => {
-        if (active) setExams(Array.isArray(data.exams) ? data.exams : []);
+        if (active) {
+          setStudent(data.student);
+          setExams(Array.isArray(data.exams) ? data.exams : []);
+        }
       })
       .catch((err) => {
         if (active) setError(apiError(err, 'Could not load available exams.'));
@@ -28,113 +38,40 @@ export default function AvailableExams() {
         if (active) setIsLoading(false);
       });
     return () => { active = false; };
-  }, []);
+  }, [examStudentId, navigate]);
 
-  // --- CLASS OPTIONS ---
-  const classes = useMemo(
-    () => [...new Set(exams.map((exam) => exam.class).filter(Boolean))].sort(),
-    [exams]
-  );
-
-  // --- SUBJECT OPTIONS (filtered by selected class) ---
-  const subjects = useMemo(() => {
-    const filtered = selectedClass
-      ? exams.filter((exam) => exam.class === selectedClass)
-      : exams;
-    return [...new Set(filtered.map((exam) => exam.subject).filter(Boolean))].sort();
-  }, [exams, selectedClass]);
-
-  // --- TYPE OPTIONS (filtered by selected class + subject) ---
-  const types = useMemo(() => {
-    const filtered = exams.filter((exam) => {
-      const matchClass = selectedClass ? exam.class === selectedClass : true;
-      const matchSubject = selectedSubject ? exam.subject === selectedSubject : true;
-      return matchClass && matchSubject;
-    });
-    return [...new Set(filtered.map((exam) => exam.typeLabel || exam.type).filter(Boolean))].sort();
-  }, [exams, selectedClass, selectedSubject]);
-
-  // --- RESET LOWER DROPDOWNS WHEN PARENT CHANGES ---
-  const handleClassChange = (value) => {
-    setSelectedClass(value);
-    setSelectedSubject('');
-    setSelectedType('');
+  const handleOpenExam = async (exam) => {
     setError('');
+    setOpeningExamId(exam.id);
+    try {
+      if (exam.attemptStatus === 'submitted') {
+        setError('You have already submitted this exam.');
+        return;
+      }
+
+      const { data } = await OpenExam({ examId: exam.id, studentId: examStudentId });
+
+      if (!data.examAccessToken) {
+        throw new Error('The server did not return an exam session token.');
+      }
+      useExamModeStore.getState().setExamSession(data.examAccessToken, data.examMode);
+
+      navigate(`/student/exams/${encodeURIComponent(exam.id)}/instructions`);
+    } catch (err) {
+      setError(apiError(err, 'Could not open the exam room.'));
+      console.error('Open exam error:', err);
+    } finally {
+      setOpeningExamId('');
+    }
   };
 
-  const handleSubjectChange = (value) => {
-    setSelectedSubject(value);
-    setSelectedType('');
-    setError('');
-  };
+  useEffect(() => {
+    const { mode } = useExamModeStore.getState();
 
-  const handleTypeChange = (value) => {
-    setSelectedType(value);
-    setError('');
-  };
-
-  // --- CONTINUE ---
-const handleContinue = async () => {
-  try {
-    const exam = exams.find((item) =>
-      item.class === selectedClass &&
-      item.subject === selectedSubject &&
-      (item.typeLabel || item.type) === selectedType
-    );
-
-    if (!exam) {
-      setError('No available exam matches that class, subject, and type.');
-      return;
+    if (mode?.active && mode?.phase === 'in_exam') {
+      navigate(`/student/exams/${encodeURIComponent(mode.examId)}/instructions`, { replace: true });
     }
-
-    if (exam.attemptStatus === 'submitted') {
-      setError('You have already submitted this exam.');
-      return;
-    }
-
-    if (exam.status === 'Scheduled') {
-      setError(
-        `This exam opens ${exam.date || 'later'}${exam.time ? ` at ${exam.time}` : ''}.`
-      );
-      return;
-    }
-
-    if (exam.status === 'Completed' && exam.attemptStatus !== 'in_progress') {
-      setError('This exam has ended.');
-      return;
-    }
-
-    const { data } = await OpenExam({ examId: exam.id });
-
-    if (!data.examAccessToken) {
-      throw new Error('The server did not return an exam session token.');
-    }
-    useExamModeStore.getState().setExamSession(
-      data.examAccessToken,
-      data.examMode
-    );
-    
-
-    navigate(`/student/exams/${encodeURIComponent(exam.id)}/instructions`);
-  } catch (err) {
-    setError(apiError(err, 'Could not open the exam room.'));
-    console.error('Open exam error:', err);
-  }
-};
-useEffect(() => {
-  const { mode } = useExamModeStore.getState();
-
-  if (mode?.active && mode?.phase === 'in_exam') {
-  navigate('/student/login')
-  }
-}, []);
-
-  const isComplete = selectedClass && selectedSubject && selectedType;
-  const location = useLocation();
-const authorize = location.state?.authorize;
-if(!authorize){
-  navigate('/admin/exams/Login')
-}
+  }, [navigate]);
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 lg:p-6">
@@ -142,18 +79,27 @@ if(!authorize){
         <header>
           <h1 className="text-2xl font-bold text-gray-900">Available Exams</h1>
           <p className="text-sm text-gray-500 mt-1">
-            Choose a class, subject, and exam type to begin.
+            Choose an active exam available to this student.
           </p>
         </header>
 
         <section className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs text-gray-500">
+              Student: <strong className="text-gray-700">{student?.name || examStudentName || examStudentId}</strong>
+              {' · '}ID: <strong className="text-gray-700">{student?.studentId || examStudentId}</strong>
+            </p>
+            <Button type="button" onClick={() => navigate('/students')} className="text-sm">
+              Change student
+            </Button>
+          </div>
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-50 rounded-lg border border-blue-100">
               <BookOpen className="w-5 h-5 text-blue-600" />
             </div>
             <div>
               <h2 className="text-base font-semibold text-gray-900">Exam Selection</h2>
-              <p className="text-xs text-gray-500">Only exams available to your account are listed.</p>
+              <p className="text-xs text-gray-500">Your class and subject eligibility are checked automatically.</p>
             </div>
           </div>
 
@@ -164,87 +110,61 @@ if(!authorize){
           )}
 
           {isLoading ? (
-            <p className="text-sm text-gray-500 flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin" />
+            <p className="text-sm text-gray-500 flex items-center gap-2" role="status">
+              <Spinner size="sm" />
               Loading exams…
             </p>
           ) : exams.length === 0 && !error ? (
-            <p className="text-sm text-gray-500">There are no exams available right now.</p>
+            <p className="text-sm text-gray-500">There are no active exams available for this student.</p>
           ) : (
-            <div className="grid sm:grid-cols-3 gap-4">
-
-              {/* --- CLASS --- */}
-              <label className="space-y-1.5">
-                <span className="text-xs font-medium text-gray-700 flex items-center gap-1.5">
-                  <GraduationCap className="w-3.5 h-3.5 text-gray-400" />
-                  Class <span className="text-red-500">*</span>
-                </span>
-                <select
-                  value={selectedClass}
-                  onChange={(e) => handleClassChange(e.target.value)}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors"
-                >
-                  <option value="">Select Class</option>
-                  {classes.map((cls) => (
-                    <option key={cls} value={cls}>{cls}</option>
-                  ))}
-                </select>
-              </label>
-
-              {/* --- SUBJECT --- */}
-              <label className="space-y-1.5">
-                <span className="text-xs font-medium text-gray-700">
-                  Subject <span className="text-red-500">*</span>
-                </span>
-                <select
-                  value={selectedSubject}
-                  onChange={(e) => handleSubjectChange(e.target.value)}
-                  disabled={!selectedClass}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
-                >
-                  <option value="">
-                    {selectedClass ? 'Select Subject' : 'Select class first'}
-                  </option>
-                  {subjects.map((subject) => (
-                    <option key={subject} value={subject}>{subject}</option>
-                  ))}
-                </select>
-              </label>
-
-              {/* --- TYPE --- */}
-              <label className="space-y-1.5">
-                <span className="text-xs font-medium text-gray-700">
-                  Exam Type <span className="text-red-500">*</span>
-                </span>
-                <select
-                  value={selectedType}
-                  onChange={(e) => handleTypeChange(e.target.value)}
-                  disabled={!selectedSubject}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
-                >
-                  <option value="">
-                    {selectedSubject ? 'Select Type' : 'Select subject first'}
-                  </option>
-                  {types.map((type) => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </select>
-              </label>
-
+            <div className="grid gap-4 md:grid-cols-2">
+              {exams.map((exam) => (
+                <article key={exam.id} className="rounded-xl border border-gray-200 p-5 space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-blue-600">
+                        {exam.typeLabel || exam.type}
+                      </p>
+                      <h3 className="text-lg font-semibold text-gray-900 mt-1">{exam.subject}</h3>
+                      <p className="text-sm text-gray-600">{exam.title}</p>
+                    </div>
+                    <BookOpen className="w-5 h-5 text-blue-600 shrink-0" />
+                  </div>
+                  <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600">
+                    <span className="inline-flex items-center gap-1.5">
+                      <CalendarDays className="w-4 h-4" />
+                      {exam.date || 'Date not set'}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="w-4 h-4" />
+                      {exam.time || 'Time not set'}
+                    </span>
+                    {exam.duration && <span>{exam.duration}</span>}
+                  </div>
+                  <Button
+                    type="button"
+                    disabled={openingExamId !== '' || exam.attemptStatus === 'submitted'}
+                    onClick={() => handleOpenExam(exam)}
+                    className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {openingExamId === exam.id ? (
+                      <>
+                        <Spinner size="sm" />
+                        Opening…
+                      </>
+                    ) : exam.attemptStatus === 'submitted' ? (
+                      'Already submitted'
+                    ) : (
+                      <>
+                        <Play className="w-4 h-4" />
+                        Opt in for exam
+                      </>
+                    )}
+                  </Button>
+                </article>
+              ))}
             </div>
           )}
-
-          <div className="flex justify-end">
-            <Button
-              type="button"
-              disabled={isLoading || !isComplete}
-              onClick={handleContinue}
-              className="flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <Play className="w-4 h-4" />
-              Continue
-            </Button>
-          </div>
         </section>
       </div>
     </div>

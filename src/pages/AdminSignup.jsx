@@ -4,8 +4,10 @@ import { adminSignup } from '../api/auth.api';
 import { checkSchoolExists } from '../api/school.api';
 import { apiError } from '../api/axios';
 import { useAuthStore } from '../store/useAuthStore';
+import { useExamModeStore } from '../store/useExamModeStore';
 import Button from '../components/common/Button';
-import { UserPlus, Mail, Lock, User, AtSign, Eye, EyeOff, AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
+import { Spinner } from '../components/common/Spinner';
+import { UserPlus, Mail, Lock, User, AtSign, Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
 
 const inputCls =
   'w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition-colors';
@@ -40,6 +42,7 @@ export default function AdminSignup() {
       const { data } = await adminSignup({
         fullName: form.fullName, email: form.email, username: form.username, password: form.password,
       });
+      useExamModeStore.getState().clear();
       login(data.accessToken, data.user);
       navigate('/dashboard', { replace: true });
     } catch (err) {
@@ -100,7 +103,7 @@ export default function AdminSignup() {
 
           <Button type="submit" disabled={busy}
             className="w-full flex items-center justify-center gap-2 bg-blue-600 text-white text-sm font-semibold py-2.5 rounded-lg hover:bg-blue-700 transition-colors shadow-sm disabled:opacity-60">
-            {busy ? (<><Loader2 className="w-4 h-4 animate-spin" />Creating...</>) : (<>Create Account<ArrowRight className="w-4 h-4" /></>)}
+            {busy ? (<><Spinner size="sm" />Creating...</>) : (<>Create Account<ArrowRight className="w-4 h-4" /></>)}
           </Button>
         </form>
         <p className="text-xs text-gray-400 text-center mt-5">
