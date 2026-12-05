@@ -74,7 +74,7 @@ export default function AppRoutes() {
       {/* Student */}
       <Route path="/student/login" element={<StudentLogin />} />
       <Route
-        path="/students"
+        path="/student"
         element={
           <ProtectedRoute
             allowedRoles={ADMIN_ROLES}
@@ -90,7 +90,7 @@ export default function AppRoutes() {
         element={<ProtectedRoute allowedRoles={['student']}><StudentDashboard /></ProtectedRoute>}
       />
       <Route
-        path="/exams/rooms"
+        path="/student/exam"
         element={
           <ProtectedRoute
             allowedRoles={ADMIN_ROLES}

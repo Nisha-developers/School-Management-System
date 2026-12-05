@@ -4,8 +4,48 @@ import { availableExams } from '../../api/exam.api';
 import { apiError } from '../../api/axios';
 import { useExamModeStore } from '../../store/useExamModeStore';
 import Button from '../../components/common/Button';
+// If you moved Spinner into Loading.jsx, change this line to:
+// import { Spinner } from '../../components/common/Loading';
 import { Spinner } from '../../components/common/Spinner';
-import { AlertCircle, ArrowRight, GraduationCap, User } from 'lucide-react';
+import { AlertCircle, ArrowRight, GraduationCap, User, Monitor } from 'lucide-react';
+
+/* -------- small hook: true when viewport is < 1024px -------- */
+function useIsSmallScreen() {
+  const [isSmall, setIsSmall] = useState(
+    typeof window !== 'undefined' ? window.innerWidth < 1024 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsSmall(window.innerWidth < 1024);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  return isSmall;
+}
+
+/* -------- "use a desktop" screen -------- */
+function DesktopRequiredScreen() {
+  return (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="w-full max-w-md bg-white rounded-2xl border border-gray-200 shadow-xl p-8 text-center">
+        <div className="flex justify-center mb-4">
+          <div className="w-14 h-14 rounded-full bg-amber-50 border border-amber-100 flex items-center justify-center">
+            <Monitor className="w-7 h-7 text-amber-600" />
+          </div>
+        </div>
+        <h1 className="text-xl font-bold text-gray-900">Desktop required</h1>
+        <p className="text-sm text-gray-500 mt-2 leading-relaxed">
+          This exam screen is only available on a desktop or laptop
+          (screen width 1024px or wider). Please switch to a computer to continue.
+        </p>
+        <p className="text-xs text-gray-400 mt-4">
+          Current width: {typeof window !== 'undefined' ? window.innerWidth : '—'}px
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export default function ExamStudentId() {
   const navigate = useNavigate();
@@ -13,6 +53,7 @@ export default function ExamStudentId() {
   const [studentId, setStudentId] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSmall = useIsSmallScreen();
 
   useEffect(() => {
     if (mode?.active && mode.examId) {
@@ -39,6 +80,9 @@ export default function ExamStudentId() {
       setIsSubmitting(false);
     }
   };
+
+  /* -------- gate by screen size -------- */
+  if (isSmall) return <DesktopRequiredScreen />;
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
