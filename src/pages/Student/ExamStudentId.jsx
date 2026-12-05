@@ -73,7 +73,7 @@ export default function ExamStudentId() {
       const { data } = await availableExams({ studentId: studentId.trim() });
       useExamModeStore.getState().clear();
       useExamModeStore.getState().setExamStudent(data.student);
-      navigate('/exams/rooms', { replace: true });
+      navigate('/student/exam', { replace: true });
     } catch (err) {
       setError(apiError(err, 'Could not verify this Student ID.'));
     } finally {
