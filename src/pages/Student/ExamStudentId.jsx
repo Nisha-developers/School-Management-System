@@ -12,11 +12,11 @@ import { AlertCircle, ArrowRight, GraduationCap, User, Monitor } from 'lucide-re
 /* -------- small hook: true when viewport is < 1024px -------- */
 function useIsSmallScreen() {
   const [isSmall, setIsSmall] = useState(
-    typeof window !== 'undefined' ? window.innerWidth < 400 : false
+    typeof window !== 'undefined' ? window.innerWidth < 1024 : false
   );
 
   useEffect(() => {
-    const onResize = () => setIsSmall(window.innerWidth < 400);
+    const onResize = () => setIsSmall(window.innerWidth < 1024);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
