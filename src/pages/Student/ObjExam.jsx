@@ -57,7 +57,7 @@ export default function ObjExam() {
         // (operator opens the exam, student enters their ID). The time is already paused.
         if (!examModeStore.candidateAccessToken) {
           examModeStore.setMode(null);
-          navigate('/exams/rooms', { replace: true });
+          navigate('/student', { replace: true });
           return;
         }
 
